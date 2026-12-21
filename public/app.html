@@ -789,8 +789,8 @@ function openClient(id){const ex=S.clients.find(c=>c.id===id);const c=ex?JSON.pa
   $("cCancel").onclick=closeModal;
   $("cSave").onclick=()=>{rd();c.name=c.name.trim();if(!c.name){$("cErr").textContent="Give the client a name.";$("cName").focus();return}const raw=$("cTimes").value.trim();if(raw&&!c.slots.times.length){$("cErr").textContent="Write times like 10:00, 18:00";return}const oldSlug=c.slug;c.slug=uniqueSlug(c.slugIn||c.slug||c.name,c.id);delete c.slugIn;closeModal();putClient({...c,sample:ex?c.sample:false});if(oldSlug&&oldSlug!==c.slug&&routeSlug===oldSlug){routeSlug=c.slug;go(view,c.slug,true)}toast(ex?"Client saved":`${c.name} added. Now add their first post.`)};
   const del=$("cDel");if(del)del.onclick=()=>{const n=S.posts.filter(p=>p.clientId===c.id).length;confirmBox(`Delete ${ex.name}?`,n?`This also deletes their ${n} posts. You can undo right after.`:"You can undo right after.","Delete",()=>delClient(ex))};
-  setTimeout(()=>{if(!ex)$("cName").focus()},30)};
- draw()}
+};
+ draw();if(!ex)setTimeout(()=>{const n=$("cName");if(n&&!m.hidden)n.focus()},30)}
 function closeModal(){$("modal").hidden=true;$("modal").innerHTML=""}
 $("modal").onclick=e=>{if(e.target===$("modal"))closeModal()};
 function confirmBox(title,text,label,fn){const m=$("modal");m.hidden=false;m.innerHTML=`<div class="mbox" role="alertdialog" aria-modal="true" aria-labelledby="kT"><h2 id="kT">${esc(title)}</h2><p>${esc(text)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="kNo">Cancel</button><button class="btn pri" type="button" id="kYes">${esc(label)}</button></div></div>`;
