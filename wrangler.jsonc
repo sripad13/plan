@@ -14,8 +14,7 @@
     {
       "binding": "DB",
       "database_name": "stash-ideas",
-      // Replace with the id printed by: npx wrangler d1 create stash-ideas
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "323233e9-42d8-412a-b95d-417aa27726bc",
       "migrations_dir": "migrations"
     }
   ],
