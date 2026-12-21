@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zociowl Plan · Content planner for agencies</title>
+<meta name="description" content="A calm content planner for digital marketing agencies. Plan every client's posts, get approvals and tick off the day, in one clean screen.">
+<link rel="icon" href="app/owl.png">
+<style>
+@font-face{font-family:Newzine;src:url(app/fonts/Newzine-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Newzine;src:url(app/fonts/Newzine-Medium.ttf) format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:Newzine;src:url(app/fonts/Newzine-SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
+:root{--bg:#F5F7FA;--panel:#fff;--border:#E3E8EF;--border-strong:#D3DAE4;--text:#0A1A2F;--text-2:#3C4B5F;--muted:#5A6B80;--faint:#8B98A9;--accent:#1F75FE;--accent-2:#1A62D6;--accent-soft:#E8F1FF;--accent-text:#1A5FD0;--up:#0B8A5F;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#121211;--panel:#1A1A18;--border:#2D2D2A;--border-strong:#3B3B37;--text:#EEECE7;--text-2:#CBC8C1;--muted:#9A968E;--faint:#6F6C66;--accent-2:#4A90FF;--accent-soft:#15233A;--accent-text:#6AAEFF;--up:#5FCF8F;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 Newzine,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;margin:0;line-height:1.1}
+p{margin:0}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:12px;border:1px solid var(--border-strong);background:var(--panel);font-weight:500;font-size:16px;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--text-2)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:var(--accent-2)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(10px)}
+.top .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;text-decoration:none;letter-spacing:-.3px}
+.brand img{width:30px;height:30px;border-radius:8px}
+.links{display:flex;gap:24px;margin-left:auto;font-size:15px}
+.links a{color:var(--muted);text-decoration:none}
+.links a:hover{color:var(--text)}
+.top .btn{height:38px;padding:0 15px;font-size:15px}
+@media(max-width:700px){.links{display:none}.top .btn{margin-left:auto}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><img src="app/owl.png" alt="">Zociowl Plan</a>
+  <nav class="links" aria-label="Page"><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">Questions</a></nav>
+  <a class="btn pri" href="app/">Open the planner</a>
+</div></header>
+
+<style>
+.hero{padding:88px 0 0;text-align:center}
+.hero h1{font-size:clamp(38px,6vw,64px);letter-spacing:-.04em;max-width:15ch;margin:0 auto}
+.hero p{max-width:560px;margin:20px auto 0;color:var(--muted);font-size:clamp(17px,2vw,19px)}
+.hero .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.shot{margin-top:56px;border:1px solid var(--border);border-radius:18px;overflow:hidden;background:var(--panel);box-shadow:0 1px 2px rgba(10,26,47,.04),0 24px 60px rgba(10,26,47,.10)}
+.shot .bar{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--border)}
+.shot .bar i{width:10px;height:10px;border-radius:50%;background:var(--border-strong)}
+@media(max-width:700px){.hero{padding-top:56px}.shot.desk{display:none}}
+.shot.phone{display:none;max-width:320px;margin:44px auto 0;border-radius:26px}
+@media(max-width:700px){.shot.phone{display:block}}
+</style>
+<section class="hero"><div class="wrap">
+  <h1>Every client's content, in one calm place.</h1>
+  <p>A content planner for digital marketing agencies. Plan posts for every brand, get client approval and tick off the day, without the clutter.</p>
+  <div class="cta"><a class="btn pri" href="app/">Open the planner</a><a class="btn" href="#how">See how it works</a></div>
+  <div class="shot desk"><div class="bar"><i></i><i></i><i></i></div><img src="assets/shots/today.webp" width="1280" height="820" alt="The Today screen: progress for the day, posts going out, follow-ups and the team's daily routine checklist"></div>
+  <div class="shot phone"><img src="assets/shots/today-phone.webp" width="390" height="800" alt="The Today screen on a phone"></div>
+</div></section>
+
+<style>
+.points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:72px 0 24px;text-align:center}
+.points b{display:block;font-weight:500;font-size:18px;margin-bottom:6px}
+.points span{color:var(--muted);font-size:15.5px}
+@media(max-width:700px){.points{grid-template-columns:1fr;text-align:left;padding-top:56px}}
+</style>
+<section class="wrap points" aria-label="Why it helps">
+  <div><b>One screen to start the day</b><span>See what goes out today, who needs chasing and what your team still has to do.</span></div>
+  <div><b>Approvals without the back and forth</b><span>Clients flip a post to Approved or ask for changes, with notes on the post itself.</span></div>
+  <div><b>Easy from day one</b><span>Every post shows one clear next step, so new team members never guess.</span></div>
+</section>
+
+<style>
+.feat{padding:72px 0}
+.feat>.wrap>h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.03em;text-align:center;max-width:18ch;margin:0 auto 64px}
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center;margin-bottom:96px}
+.row:last-child{margin-bottom:0}
+.row.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.row.flip .txt{order:2}
+.txt h3{font-size:clamp(24px,3vw,32px);letter-spacing:-.025em;margin-bottom:14px}
+.txt p{color:var(--muted)}
+.txt ul{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px;color:var(--text-2);font-size:16px}
+.txt li{display:flex;gap:10px}
+.txt li::before{content:"";flex:none;width:14px;height:8px;margin-top:7px;border-left:2px solid var(--up);border-bottom:2px solid var(--up);transform:rotate(-45deg)}
+.row .shot{margin:0}
+@media(max-width:860px){.row,.row.flip{grid-template-columns:1fr;gap:28px;margin-bottom:72px}.row.flip .txt{order:0}}
+</style>
+<section class="feat" id="features"><div class="wrap">
+  <h2>Only what an agency needs, nothing else.</h2>
+
+  <div class="row">
+    <div class="txt"><h3>A checklist that writes itself</h3><p>The Today screen builds your list from the plan: posts going out, approvals to chase and clients below their weekly target. Add your team's own daily routine on top.</p>
+    <ul><li>Tick a post to mark it as posted</li><li>Copy a ready-made approval reminder</li><li>Ticks are shared, so everyone sees who did what</li></ul></div>
+    <div class="shot" style="max-width:340px;margin:0 auto;border-radius:26px"><img src="assets/shots/today-phone.webp" width="390" height="800" alt="Today screen with the checklist on a phone" loading="lazy"></div>
+  </div>
+
+  <div class="row flip">
+    <div class="txt"><h3>Write it once, see it as it will look</h3><p>The post editor shows a live preview for Instagram, Reels and Stories, LinkedIn, X, YouTube and blogs, with the character limit for each.</p>
+    <ul><li>Next free slot picks the client's next posting time</li><li>Save each client's usual hashtags and add them in a tap</li><li>Repeat evergreen posts every week or month</li></ul></div>
+    <div class="shot"><img src="assets/shots/editor.webp" width="1280" height="820" alt="Post editor with a live Instagram preview" loading="lazy"></div>
+  </div>
+
+  <div class="row">
+    <div class="txt"><h3>Approvals in one flip</h3><p>The Review screen lists everything waiting on the client. Flip a post from Pending to Approved, or send it back with a note. Team-only comments stay hidden from clients.</p>
+    <ul><li>Copy a summary to send on WhatsApp or email</li><li>Undo any change straight away</li></ul></div>
+    <div class="shot"><img src="assets/shots/review.webp" width="1280" height="820" alt="Review screen with Pending and Approved toggles" loading="lazy"></div>
+  </div>
+
+  <div class="row flip">
+    <div class="txt"><h3>Calendar and board, side by side</h3><p>Drag posts between days on the calendar, or between stages on the board: Idea, In progress, With client, Approved and Posted.</p>
+    <ul><li>Each client has a colour</li><li>Key dates like Christmas and Republic Day are marked</li><li>Works on your phone, in light or dark</li></ul></div>
+    <div class="shot"><img src="assets/shots/calendar.webp" width="1280" height="820" alt="Month calendar with posts for several clients" loading="lazy"></div>
+  </div>
+</div></section>
+
+<style>
+.how{padding:80px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--panel)}
+.how h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.03em;text-align:center;margin-bottom:48px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;counter-reset:s}
+.steps li{padding:28px;border:1px solid var(--border);border-radius:16px;background:var(--bg)}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);font-weight:600;margin-bottom:18px}
+.steps b{display:block;font-weight:500;font-size:19px;margin-bottom:6px}
+.steps span{color:var(--muted);font-size:16px}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+</style>
+<section class="how" id="how"><div class="wrap">
+  <h2>Up and running in three steps</h2>
+  <ol class="steps">
+    <li><b>Add a client</b><span>Give them a colour, their platforms and how often they should post.</span></li>
+    <li><b>Plan a post</b><span>Pick the client, platform and date, write the caption and check the preview.</span></li>
+    <li><b>Send to client</b><span>They approve it on the Review screen. It moves to Approved, ready to go out.</span></li>
+  </ol>
+</div></section>
+
+<style>
+.faq{padding:80px 0}
+.faq h2{font-size:clamp(28px,3.5vw,38px);letter-spacing:-.03em;margin-bottom:28px}
+.faq .wrap{max-width:760px}
+details{border-bottom:1px solid var(--border);padding:18px 0}
+summary{cursor:pointer;font-weight:500;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--faint);font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:10px}
+</style>
+<section class="faq" id="faq"><div class="wrap">
+  <h2>Questions</h2>
+  <details><summary>Do I need an account?</summary><p>No. Open the planner and start. In this version your plan is saved in your own browser, so it stays on the device you use.</p></details>
+  <details><summary>Can my team and clients use it together?</summary><p>Yes, in the version hosted on Claude: posts, comments, approvals and checklist ticks are shared with everyone you give access to. AI caption writing and image uploads also work there.</p></details>
+  <details><summary>Does it publish posts for me?</summary><p>Not yet. Zociowl Plan is for planning and approval. You mark a post as posted once it has gone out.</p></details>
+  <details><summary>Which platforms does it cover?</summary><p>Instagram, Facebook, LinkedIn, X, TikTok, YouTube and blogs, with the right preview and character limit for each.</p></details>
+</div></section>
+
+<style>
+.end{padding:0 0 96px}
+.endbox{border-radius:22px;background:var(--accent);color:#fff;padding:64px 32px;text-align:center}
+.endbox h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.03em;max-width:16ch;margin:0 auto}
+.endbox p{opacity:.85;margin:14px auto 28px;max-width:440px}
+.endbox .btn{background:#fff;color:#0A1A2F;border-color:#fff}
+footer{border-top:1px solid var(--border);padding:28px 0;color:var(--faint);font-size:14px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+</style>
+<section class="end"><div class="wrap"><div class="endbox">
+  <h2>Plan tomorrow's posts in the next five minutes.</h2>
+  <p>Sample clients are loaded so you can try everything first.</p>
+  <a class="btn" href="app/">Open the planner</a>
+</div></div></section>
+<footer><div class="wrap"><span>Zociowl Plan</span><span>Made for agencies that post for many brands.</span></div></footer>
+</body>
+</html>
