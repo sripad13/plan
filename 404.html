@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <base href="/" data-paths>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StashIRL</title>
+<title>Stash Ideas</title>
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="claude:search" content="StashIRL, a clean content planner for digital marketing agencies: a calendar, a board from idea to posted, a client review screen and per-client settings. Teams write posts with a live preview, get client approval with comments, upload media, find the next free posting slot and draft captions with AI. Minimal light and dark layout with hairline borders, like a simpler Planable or Later.">
+<meta name="claude:search" content="Stash Ideas, a clean content planner for digital marketing agencies: a calendar, a board from idea to posted, a client review screen and per-client settings. Teams write posts with a live preview, get client approval with comments, upload media, find the next free posting slot and draft captions with AI. Minimal light and dark layout with hairline borders, like a simpler Planable or Later.">
 <style>
 @font-face{font-family:Newzine;src:url(fonts/Newzine-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
 @font-face{font-family:Newzine;src:url(fonts/Newzine-Medium.ttf) format("truetype");font-weight:500;font-display:swap}
@@ -55,7 +55,7 @@ button{cursor:pointer}
 @media(max-width:760px){.top{padding:0 10px;gap:4px}.brand span{display:none}.tabs{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.tabs a{padding:0 6px;font-size:12.5px;flex:none;gap:5px}.tabs em{min-width:16px;height:16px;font-size:10px}.brand{display:none}.tabs svg{display:none}}
 </style>
 <header class="top">
-  <div class="brand"><img src="logo.png" alt=""><span>StashIRL</span></div>
+  <div class="brand"><img src="logo.png" alt=""><span>Stash Ideas</span></div>
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
   <label class="switch" title="Light or dark">
     <input id="themeSwitch" type="checkbox" aria-label="Light mode">
@@ -463,7 +463,7 @@ function parseRoute(){let parts;if(PATHS)parts=location.pathname.split("/").filt
  return{v:CVIEWS.includes(parts[1])?parts[1]:"overview",slug:parts[0].toLowerCase()}}
 function applySlug(){if(!routeSlug){F.client="";return}const c=bySlug(routeSlug);F.client=c?c.id:""}
 function route(){const r=parseRoute();view=r.v;routeSlug=r.slug;render()}
-function setTitle(){const t=TABS.find(x=>x.id===view)?.n||"",c=F.client?client(F.client).name:"";document.title=[t,c,"StashIRL"].filter(Boolean).join(" · ")}
+function setTitle(){const t=TABS.find(x=>x.id===view)?.n||"",c=F.client?client(F.client).name:"";document.title=[t,c,"Stash Ideas"].filter(Boolean).join(" · ")}
 function notFound(){["vToday","vCal","vBoard","vReview","vClients"].forEach(i=>$(i).hidden=true);$("attn").hidden=true;
  if(mode==="loading"){$("head").innerHTML="<h1>Loading…</h1>";return}
  $("head").innerHTML=`<h1>No client at this address</h1>`;$("vClients").hidden=false;$("vClients").innerHTML=`<section class="card welcome"><p style="margin:0;color:var(--muted)">Nothing is saved at <b>${esc(SITE)}/${esc(routeSlug)}</b>. The client may have been renamed or deleted.</p><div><a class="btn pri" href="${href("clients","")}">See all clients</a></div></section>`}
@@ -511,7 +511,7 @@ function renderNote(){const n=$("note"),samples=S.posts.some(p=>p.sample)||S.cli
 function renderCrumb(){const el=$("crumb"),c=F.client?client(F.client):null;el.hidden=!c||view==="clients";if(!c)return;
  el.innerHTML=`<i style="background:${c.color}"></i><b>${esc(c.name)}</b><span>${esc(SITE)}/${esc(c.slug)}</span><a href="${href(view,"")}">All clients</a>`}
 /* ---------- welcome ---------- */
-function welcome(){return `<section class="card welcome"><img class="mascot" src="stashirl-512.png" alt="" width="88" height="88"><h2>Welcome to StashIRL. Let's plan your first post.</h2><ol><li><span>Add a client, with how often they should post.</span></li><li><span>Add a post: pick the client, platform and date, then write the caption.</span></li><li><span>When it's ready, press <b>Send to client</b>. They approve it on the Review screen.</span></li></ol><div><button class="btn pri" id="wAdd" type="button">${ICON.plus}Add your first client</button></div></section>`}
+function welcome(){return `<section class="card welcome"><img class="mascot" src="stashirl-512.png" alt="" width="88" height="88"><h2>Welcome to Stash Ideas. Let's plan your first post.</h2><ol><li><span>Add a client, with how often they should post.</span></li><li><span>Add a post: pick the client, platform and date, then write the caption.</span></li><li><span>When it's ready, press <b>Send to client</b>. They approve it on the Review screen.</span></li></ol><div><button class="btn pri" id="wAdd" type="button">${ICON.plus}Add your first client</button></div></section>`}
 
 /* ---------- calendar ---------- */
 function evHtml(p,wk){const c=client(p.clientId);const icon="";

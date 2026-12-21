@@ -1,4 +1,4 @@
-# StashIRL
+# Stash Ideas
 
 A calm content planner for digital marketing agencies. Plan every client's posts, get approvals and tick off the day.
 
