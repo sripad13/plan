@@ -1,4 +1,4 @@
-# Zociowl Plan
+# StashIRL
 
 A calm content planner for digital marketing agencies. Plan every client's posts, get approvals and tick off the day.
 
@@ -23,7 +23,7 @@ A client's address comes from its name and can be changed in the client's settin
 
 - `index.html` is the landing page.
 - `404.html` is the planner. Static hosts serve it for every address that isn't a real file, which is what makes `/calendar` and `/{client}/calendar` work with no server code. Its `<base href="/" data-paths>` tag switches the planner to real addresses.
-- `fonts/`, `owl.png` and `sample.json` are used by both pages. `assets/shots/` holds the landing page screenshots.
+- `fonts/`, `sample.json` and the squirrel images (`logo.png`, `favicon.png`, `favicon.ico`, `apple-touch-icon.png`, `stashirl-512.png`) are used by both pages. `assets/shots/` holds the landing page screenshots.
 - `app/` only redirects the old `/app/` link to `/overview`.
 - `CNAME` sets the custom domain for GitHub Pages.
 
