@@ -1,0 +1,12 @@
+{
+  "name": "stash-ideas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply stash-ideas --local && wrangler dev",
+    "deploy": "wrangler d1 migrations apply stash-ideas --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.40.0"
+  }
+}

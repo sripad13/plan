@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<base href="/" data-paths>
+<base href="/" data-paths data-api>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stash Ideas</title>
 <link rel="icon" href="favicon.png" type="image/png">
@@ -51,12 +51,19 @@ button{cursor:pointer}
 .cloud{width:3.5em;position:absolute;bottom:-1.4em;left:-1.1em;opacity:0;transition:all .4s}
 .switch input:checked~.slider .cloud{opacity:1}
 @media(max-width:760px){.switch{font-size:11px}}
-@media(max-width:380px){.tabs a{padding:0 4px;font-size:12px}.switch{font-size:10px}.top{gap:2px}}
-@media(max-width:760px){.top{padding:0 10px;gap:4px}.brand span{display:none}.tabs{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.tabs a{padding:0 6px;font-size:12.5px;flex:none;gap:5px}.tabs em{min-width:16px;height:16px;font-size:10px}.brand{display:none}.tabs svg{display:none}}
+@media(max-width:380px){.tabs a{font-size:11.5px}.brand span{display:none}}
+@media(max-width:760px){.top{padding:0 12px;gap:8px;backdrop-filter:none;background:var(--panel)}.brand{margin-right:auto}
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;height:calc(58px + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);gap:0;justify-content:space-around;background:color-mix(in srgb,var(--panel) 96%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--border)}
+ .tabs a{flex:1;justify-content:center;height:58px;padding:0;border-radius:0;font-size:12.5px;position:relative;background:transparent!important}
+ .tabs a.on{color:var(--accent-text)}.tabs a.on::before{content:"";position:absolute;top:0;left:24%;right:24%;height:2px;border-radius:0 0 2px 2px;background:var(--accent)}
+ .tabs em{position:absolute;top:8px;right:calc(50% - 30px);min-width:16px;height:16px;font-size:10px}
+ main{padding-bottom:96px}.toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+ body.authpage .tabs{display:none}}
 </style>
 <header class="top">
   <div class="brand"><img src="logo.png" alt=""><span>Stash Ideas</span></div>
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+  <div class="acct" id="acct" hidden></div>
   <label class="switch" title="Light or dark">
     <input id="themeSwitch" type="checkbox" aria-label="Light mode">
     <span class="slider">
@@ -203,6 +210,59 @@ textarea{height:auto;padding:10px 11px;resize:vertical;line-height:1.5}
 @media(max-width:860px){.today{grid-template-columns:1fr}.tk{padding:9px 14px}.tk .ta .btn{padding:0 9px}}
 @media(max-width:480px){.rline{grid-template-columns:minmax(0,1fr) 36px}.rline select{grid-column:1;grid-row:2}}
 </style>
+<style>
+.acct{position:relative;flex:none}
+.acctbtn{display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 12px;border-radius:18px;border:1px solid var(--border);background:var(--panel)}
+.acctbtn:hover{border-color:var(--border-strong)}
+.acctbtn .pl{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:13px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+.menu{position:absolute;right:0;top:44px;z-index:30;width:260px;padding:6px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--pop)}
+.menu .mwho{display:grid;padding:8px 10px 10px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.menu .mwho b{font-weight:500}.menu .mwho span{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+.menu .mlbl{padding:6px 10px 2px;color:var(--faint);font-size:12px}
+.menu button,.menu a{display:flex;align-items:center;gap:9px;width:100%;min-height:38px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--text);text-decoration:none;font-size:13.5px;text-align:left}
+.menu button:hover,.menu a:hover{background:var(--hover)}
+.menu button span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu small{color:var(--faint);font-size:11.5px}
+.menu .sp12{width:12px;flex:none}
+.menu hr{border:0;border-top:1px solid var(--border);margin:4px 0}
+body.authpage .switch{margin-left:auto}
+body.authpage .tabs,body.authpage #crumb,body.authpage #head,body.authpage #attn,body.authpage #note{display:none!important}
+.authwrap{display:grid;place-items:center;min-height:calc(100vh - 160px);padding:12px 0}
+.authcard{width:min(420px,100%);padding:32px 28px;display:grid;gap:14px;text-align:center}
+.authcard .mascot{width:72px;height:72px;margin:0 auto}
+.authcard h1{font-size:24px;letter-spacing:-.5px}
+.asub{margin:-6px 0 0;color:var(--muted)}
+.aform{display:grid;gap:14px;text-align:left}
+.aform .btn{height:44px}
+.gbtn{height:44px;gap:10px}
+.or{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:12.5px}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--border)}
+.aalt{margin:0;color:var(--muted);font-size:13.5px}
+.aalt.small{font-size:12.5px;color:var(--faint)}
+.aalt a,.linkbtn{color:var(--accent-text);text-decoration:none;border:0;background:none;padding:0;font:inherit;cursor:pointer}
+.team{display:grid;gap:14px;max-width:760px}
+.tsec{padding:20px;display:grid;gap:12px}
+.tsec h2{font-size:16px;display:flex;gap:8px;align-items:baseline}
+.tsec h2 small{color:var(--faint);font-size:13px;font-weight:400}
+.tsec p{margin:0}
+.muted{color:var(--muted)}
+.trow{display:flex;gap:8px}
+.trow .inp{flex:1}
+.plist{display:grid}
+.prow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--border)}
+.prow:first-child{border-top:0}
+.prow .pt{flex:1;display:grid}
+.prow .pt b{font-weight:500}.prow .pt small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+.prow .pa{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.invite{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--border)}
+.invite div{flex:1 1 260px}.invite b{font-weight:500}.invite p{color:var(--muted);font-size:13.5px}
+.linkbox{display:flex;gap:8px}.linkbox .inp{flex:1;font-size:13px}
+.tsec.danger h2{color:var(--down)}
+@media(max-width:760px){.acctbtn .pl{display:none}.acctbtn{padding:0 3px}.authcard{padding:24px 18px}.prow{flex-wrap:wrap}.prow .pa{width:100%;justify-content:flex-start;padding-left:40px}}
+</style>
+<section id="vAuth" hidden></section>
+<section id="vTeam" hidden></section>
 <section id="vToday" hidden></section>
 <section id="vCal" hidden></section>
 
@@ -385,9 +445,10 @@ const FORMATS=["Post","Carousel","Reel","Story","Short","Video","Thread","Articl
 const ST=[{id:"idea",n:"Idea",c:"var(--faint)"},{id:"progress",n:"In progress",c:"var(--warn)"},{id:"review",n:"With client",c:"var(--violet)"},{id:"approved",n:"Approved",c:"var(--accent)"},{id:"posted",n:"Posted",c:"var(--up)"}];
 const SN=Object.fromEntries(ST.map(s=>[s.id,s]));
 /* Routing: real paths (/calendar, /monsoon-coffee-co/calendar) when the page has <base data-paths>, #links otherwise (inside Claude) */
-const PATHS=!!document.querySelector("base[data-paths]");
+const PATHS=!!document.querySelector("base[data-paths]"),API=!!document.querySelector("base[data-api]");
+const AUTHV=["login","signup","invite","reset"];
 const VIEWS=["overview","calendar","board","review","clients"],CVIEWS=["overview","calendar","board","review"];
-const RESERVED=new Set([...VIEWS,"today","app","assets","fonts","index","404","static","api","settings","login"]);
+const RESERVED=new Set([...VIEWS,...AUTHV,"team","auth","logout","today","app","assets","fonts","index","404","static","api","settings"]);
 const NEXT={idea:["Start working","progress"],progress:["Send to client","review"],review:["Approve","approved"],approved:["Mark as posted","posted"]};
 const OLD={draft:"progress",design:"progress",scheduled:"approved",published:"posted"};
 const SWATCH=["#1F75FE","#0B8A5F","#B4572E","#4B3FD6","#0E7C99","#C2185B","#B76E00","#1F2937"];
@@ -419,6 +480,7 @@ const keyDate=s=>keyDates(+s.slice(0,4))[s]||"";
 
 /* ---------- state ---------- */
 let S={posts:[],clients:[]},mode="loading",db=null,assets=null,sample=null,user=null,myId="";
+let me=null,planners=[],PID="",syncAt=0,members={},RAW={posts:{},clients:{},routine:{},ticks:{}},CONFIG={google:false},routeToken="";
 let routeSlug="",F={q:"",client:""},view="overview",calMode="month",cursor=new Date(),selDay=TODAY,draft=null,dirty=false,hideSampleNote=false;
 const store={get(k,d){try{const v=localStorage.getItem("zp-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("zp-"+k,JSON.stringify(v))}catch(e){}}};
 calMode=store.get("calMode","month");
@@ -433,8 +495,15 @@ function vis(){const q=F.q.toLowerCase();return S.posts.filter(p=>(!F.client||p.
 
 /* ---------- saving ---------- */
 function saveLocal(){store.set("data",S)}
-async function write(col,obj){if(mode==="shared"){try{await db.doc(col+"/"+obj.id).set(obj);return true}catch(e){toast("Couldn't save. You may only have view access to this page.");return false}}saveLocal();return true}
-async function remove(col,id){if(mode==="shared"){try{await db.doc(col+"/"+id).delete()}catch(e){toast("Couldn't delete.")}}else saveLocal()}
+async function apiReq(method,path,data){const o={method,credentials:"same-origin",headers:{}};if(data!==undefined){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(data)}
+ let r;try{r=await fetch("/api/"+path,o)}catch(e){throw new Error("You're offline. Check your connection and try again.")}let j={};try{j=await r.json()}catch(e){}
+ if(r.status===401&&me&&!AUTHV.includes(view)){location.href="/login?next="+encodeURIComponent(location.pathname)}
+ if(!r.ok)throw Object.assign(new Error(j.error||"Something went wrong. Please try again."),{status:r.status});return j}
+const docPath=(c,id)=>`planners/${PID}/docs/${c}/${encodeURIComponent(id)}`;
+async function serverPut(c,obj){RAW[c][obj.id]=obj;try{await apiReq("PUT",docPath(c,obj.id),{data:obj});return true}catch(e){toast(e.message);return false}}
+async function serverDel(c,id){delete RAW[c][id];try{await apiReq("DELETE",docPath(c,id))}catch(e){toast(e.message)}}
+async function write(col,obj){if(mode==="server")return serverPut(col,obj);if(mode==="shared"){try{await db.doc(col+"/"+obj.id).set(obj);return true}catch(e){toast("Couldn't save. You may only have view access to this page.");return false}}saveLocal();return true}
+async function remove(col,id){if(mode==="server")return serverDel(col,id);if(mode==="shared"){try{await db.doc(col+"/"+id).delete()}catch(e){toast("Couldn't delete.")}}else saveLocal()}
 async function putPost(p,quiet){p.updated=new Date().toISOString();const i=S.posts.findIndex(x=>x.id===p.id);if(i<0)S.posts.push(p);else S.posts[i]=p;render();await write("posts",p)}
 async function delPost(p){S.posts=S.posts.filter(x=>x.id!==p.id);render();await remove("posts",p.id);toast("Post deleted",()=>putPost(p))}
 async function putClient(c){const i=S.clients.findIndex(x=>x.id===c.id);if(i<0)S.clients.push(c);else S.clients[i]=c;render();await write("clients",c)}
@@ -445,7 +514,7 @@ async function clearSamples(){const ps=S.posts.filter(p=>p.sample),cs=S.clients.
 
 /* ---------- names ---------- */
 const names={};
-async function nameOf(id){if(!id)return"";if(names[id]!=null)return names[id];if(!user)return"";try{const ps=await user.profiles([id]);names[id]=ps?.[id]?.name||""}catch(e){names[id]=""}return names[id]}
+async function nameOf(id){if(!id)return"";if(API)return members[id]?.name||"";if(names[id]!=null)return names[id];if(!user)return"";try{const ps=await user.profiles([id]);names[id]=ps?.[id]?.name||""}catch(e){names[id]=""}return names[id]}
 
 
 /* ---------- routing ---------- */
@@ -458,16 +527,17 @@ function href(v,slug){if(PATHS)return slug?(v==="overview"?`/${slug}`:`/${slug}/
 function go(v,slug,replace){const h=href(v,slug===undefined?curSlug():slug);if(PATHS){history[replace?"replaceState":"pushState"](null,"",h);route();scrollTo(0,0)}else if(replace)history.replaceState(null,"",h);else location.hash=h.slice(1);if(!PATHS&&replace)route()}
 function parseRoute(){let parts;if(PATHS)parts=location.pathname.split("/").filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});else{const h=location.hash.slice(1);parts=h?h.split("--"):[]}
  if(parts[0]==="today")parts[0]="overview";
+ if(API&&(AUTHV.includes(parts[0])||parts[0]==="team"))return{v:parts[0],slug:"",token:parts[1]||""};
  if(!parts.length)return{v:"overview",slug:""};
  if(parts.length===1&&VIEWS.includes(parts[0]))return{v:parts[0],slug:""};
  return{v:CVIEWS.includes(parts[1])?parts[1]:"overview",slug:parts[0].toLowerCase()}}
 function applySlug(){if(!routeSlug){F.client="";return}const c=bySlug(routeSlug);F.client=c?c.id:""}
-function route(){const r=parseRoute();view=r.v;routeSlug=r.slug;render()}
-function setTitle(){const t=TABS.find(x=>x.id===view)?.n||"",c=F.client?client(F.client).name:"";document.title=[t,c,"Stash Ideas"].filter(Boolean).join(" · ")}
+function route(){const r=parseRoute();view=r.v;routeSlug=r.slug;routeToken=r.token||"";render()}
+function setTitle(){const t=TABS.find(x=>x.id===view)?.n||{login:"Sign in",signup:"Create account",invite:"Invitation",reset:"New password",team:"Team and settings"}[view]||"",c=F.client?client(F.client).name:"";document.title=[t,c,"Stash Ideas"].filter(Boolean).join(" · ")}
 function notFound(){["vToday","vCal","vBoard","vReview","vClients"].forEach(i=>$(i).hidden=true);$("attn").hidden=true;
  if(mode==="loading"){$("head").innerHTML="<h1>Loading…</h1>";return}
  $("head").innerHTML=`<h1>No client at this address</h1>`;$("vClients").hidden=false;$("vClients").innerHTML=`<section class="card welcome"><p style="margin:0;color:var(--muted)">Nothing is saved at <b>${esc(SITE)}/${esc(routeSlug)}</b>. The client may have been renamed or deleted.</p><div><a class="btn pri" href="${href("clients","")}">See all clients</a></div></section>`}
-document.addEventListener("click",e=>{if(!PATHS||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest("a[href]");if(!a||a.target)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin||u.pathname==="/"||/\.[a-z0-9]+$/i.test(u.pathname))return;e.preventDefault();if(u.pathname!==location.pathname){history.pushState(null,"",u.pathname);route();scrollTo(0,0)}});
+document.addEventListener("click",e=>{if(!PATHS||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest("a[href]");if(!a||a.target)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin||u.pathname==="/"||/^\/(auth|api)\//.test(u.pathname)||/\.[a-z0-9]+$/i.test(u.pathname))return;e.preventDefault();if(u.pathname+u.search!==location.pathname+location.search){history.pushState(null,"",u.pathname+u.search);route();scrollTo(0,0)}});
 addEventListener("popstate",()=>{if(PATHS)route()});
 
 /* ---------- theme ---------- */
@@ -484,6 +554,7 @@ function renderHead(){let h="";
  if(view==="calendar"){let label;if(calMode==="week"){const s=monday(cursor),e=addDays(s,6);label=`${s.getDate()} ${s.toLocaleDateString("en-IN",{month:"short"})} – ${e.getDate()} ${e.toLocaleDateString("en-IN",{month:"short"})}`}else if(calMode==="list")label="Upcoming";else label=cursor.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
   h=`<h1>${label}</h1>${calMode!=="list"?`<button class="ib" id="prev" aria-label="Previous" type="button">${ICON.l}</button><button class="ib" id="next" aria-label="Next" type="button">${ICON.r}</button><button class="btn sm" id="today" type="button">Today</button>`:""}<span class="sp"></span><div class="seg" role="group" aria-label="Calendar view">${["month","week","list"].map(m=>`<button type="button" data-m="${m}" class="${calMode===m?"on":""}">${m[0].toUpperCase()+m.slice(1)}</button>`).join("")}</div>${clientSelect()}<input class="inp find" id="q" type="search" placeholder="Search" aria-label="Search posts" value="${esc(F.q)}"><button class="btn pri" id="newBtn" type="button">${ICON.plus}New post</button>`}
  else if(view==="board")h=`<h1>Board</h1><span class="sp"></span>${clientSelect()}<input class="inp find" id="q" type="search" placeholder="Search" aria-label="Search posts" value="${esc(F.q)}"><button class="btn pri" id="newBtn" type="button">${ICON.plus}New post</button>`;
+ else if(view==="team")h=`<h1>Team and settings</h1>`;
  else if(view==="overview")h=`<h1>Overview</h1><span style="color:var(--muted)">${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}</span><span class="sp"></span>${clientSelect()}`;
  else if(view==="review")h=`<h1>Client review</h1><span class="sp"></span>${clientSelect()}`;
  else h=`<h1>Clients</h1><span class="sp"></span><button class="btn pri" id="newClient" type="button">${ICON.plus}Add client</button>`;
@@ -504,7 +575,7 @@ function renderAttn(){const ps=vis(),rev=ps.filter(p=>p.status==="review").lengt
  $("attn").innerHTML=items.map(([k,t,c])=>`<button type="button" data-a="${k}"><i style="background:${c}"></i>${t}</button>`).join("")+(nx?`<span>${items.length?"· ":""}Next up: ${esc(nx.title)}, ${nx.date===TODAY?"today":fmtDay(nx.date)}${nx.time?" at "+fmtTime(nx.time):""}</span>`:items.length?"":"<span>Nothing planned yet.</span>");
  $("attn").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const k=b.dataset.a;if(k==="review")go("review");else{calMode="list";store.set("calMode","list");go("calendar")}})}
 function renderNote(){const n=$("note"),samples=S.posts.some(p=>p.sample)||S.clients.some(c=>c.sample);
- const where=mode==="shared"?"Saved for everyone with access to this page.":mode==="local"?"Saved in this browser only.":"Loading…";
+ const pl=planners.find(x=>x.id===PID);const where=mode==="server"?`Saved to ${esc(pl?.name||"your planner")}. Everyone in it sees changes.`:mode==="shared"?"Saved for everyone with access to this page.":mode==="local"?"Saved in this browser only.":"Loading…";
  n.innerHTML=`<span>${where}</span>${samples&&!hideSampleNote?`<span>These are sample clients and posts.</span><button type="button" id="clr">Clear samples and start fresh</button>`:""}`;
  const b=$("clr");if(b)b.onclick=()=>confirmBox("Clear all sample clients and posts?","Your own clients and posts stay.","Clear samples",clearSamples)}
 
@@ -772,10 +843,12 @@ async function tick(k,on){
  if(k.startsWith("post-")){const p=S.posts.find(x=>x.id===k.slice(5));if(!p)return;const old={...p};await putPost({...p,status:on?"posted":"approved"});if(on)toast("Marked as posted",()=>putPost(old));return}
  if(on)T[k]={by:myId,at:new Date().toISOString()};else delete T[k];
  setTimeout(renderToday,380);
- if(mode==="shared"){const id=TODAY+"_"+k;try{on?await db.doc("ticks/"+id).set({id,date:TODAY,key:k,by:myId,at:T[k].at}):await db.doc("ticks/"+id).delete()}catch(e){toast("Couldn't save the tick.")}}
+ if(mode==="server"){const id=TODAY+"_"+k;on?await serverPut("ticks",{id,date:TODAY,key:k,by:myId,at:T[k].at}):await serverDel("ticks",id)}
+ else if(mode==="shared"){const id=TODAY+"_"+k;try{on?await db.doc("ticks/"+id).set({id,date:TODAY,key:k,by:myId,at:T[k].at}):await db.doc("ticks/"+id).delete()}catch(e){toast("Couldn't save the tick.")}}
  else store.set("ticks-"+TODAY,T)}
 async function saveRoutine(list){const old=R;R=list;renderToday();
- if(mode==="shared"){for(const r of list)try{await db.doc("routine/"+r.id).set(r)}catch(e){toast("Couldn't save the list.");return}for(const r of old)if(!list.some(x=>x.id===r.id))try{await db.doc("routine/"+r.id).delete()}catch(e){}}
+ if(mode==="server"){for(const r of list)await serverPut("routine",r);for(const r of old)if(!list.some(x=>x.id===r.id))await serverDel("routine",r.id)}
+ else if(mode==="shared"){for(const r of list)try{await db.doc("routine/"+r.id).set(r)}catch(e){toast("Couldn't save the list.");return}for(const r of old)if(!list.some(x=>x.id===r.id))try{await db.doc("routine/"+r.id).delete()}catch(e){}}
  else store.set("routine",R)}
 function editRoutine(){const items=JSON.parse(JSON.stringify(R.slice().sort((a,b)=>(a.order||0)-(b.order||0))));const m=$("modal");m.hidden=false;
  const draw=()=>{m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="rT"><h2 id="rT">Daily routine</h2><p>Things your team ticks off every day. Ticks reset each morning.</p>
@@ -789,10 +862,97 @@ function editRoutine(){const items=JSON.parse(JSON.stringify(R.slice().sort((a,b
   $("rSave").onclick=()=>{rd();const list=items.map((r,i)=>({...r,text:r.text.trim(),order:i})).filter(r=>r.text);closeModal();saveRoutine(list);toast("Routine saved")}};
  draw()}
 
+
+/* ---------- accounts (Worker version only) ---------- */
+async function loadMe(){try{const j=await apiReq("GET","me");me=j.user;planners=j.planners;myId=me.id;return true}catch(e){me=null;return false}}
+async function loadMembers(){try{const j=await apiReq("GET",`planners/${PID}/members`);members={};j.members.forEach(m=>members[m.id]=m)}catch(e){}}
+function applyDocs(docs){for(const d of docs){if(!RAW[d.c])continue;if(d.deleted)delete RAW[d.c][d.id];else RAW[d.c][d.id]=d.data}
+ setData(Object.values(RAW.posts),Object.values(RAW.clients));R=Object.values(RAW.routine);T={};Object.values(RAW.ticks).forEach(x=>{if(x.date===TODAY)T[x.key]={by:x.by,at:x.at}});routineLoaded=true}
+let syncing=false;
+async function sync(full){if(!PID||syncing)return;syncing=true;try{const j=await apiReq("GET",`planners/${PID}/sync?since=${full?0:syncAt}`);if(full)RAW={posts:{},clients:{},routine:{},ticks:{}};syncAt=j.now;
+ if(full||j.docs.length){applyDocs(j.docs);if(!full)softRender()}}catch(e){}finally{syncing=false}}
+function softRender(){const a=document.activeElement;if(!$("modal").hidden||(a&&/^(TEXTAREA|SELECT)$/.test(a.tagName))||(a&&a.tagName==="INPUT"&&a.id!=="q"))return;render()}
+async function openPlanner(id){PID=id||"";store.set("planner",PID);syncAt=0;RAW={posts:{},clients:{},routine:{},ticks:{}};S={posts:[],clients:[]};R=[];T={};members={};
+ if(PID){mode="loading";render();await Promise.all([loadMembers(),sync(true)])}mode="server";render()}
+async function bootServer(){try{CONFIG=await apiReq("GET","config")}catch(e){}
+ const r=parseRoute();const signedIn=await loadMe();
+ if(AUTHV.includes(r.v)){if(signedIn&&(r.v==="login"||r.v==="signup")){location.replace(new URLSearchParams(location.search).get("next")||"/overview");return}mode="server";route();return}
+ if(!signedIn){location.replace("/login?next="+encodeURIComponent(location.pathname));return}
+ const qp=new URLSearchParams(location.search).get("planner");if(qp)history.replaceState(null,"",location.pathname);
+ const pick=planners.find(p=>p.id===qp)||planners.find(p=>p.id===store.get("planner",""))||planners[0];
+ const r2=parseRoute();view=r2.v;routeSlug=r2.slug;await openPlanner(pick?.id);
+ setInterval(()=>{if(mode==="server"&&document.visibilityState==="visible")sync()},15000);
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&mode==="server")sync()})}
+async function signOut(){try{await apiReq("POST","logout")}catch(e){}location.href="/"}
+
+/* account menu */
+function renderAcct(){const el=$("acct");if(!API||!me||AUTHV.includes(view)){el.hidden=true;return}el.hidden=false;const pl=planners.find(x=>x.id===PID);
+ el.innerHTML=`<button type="button" class="acctbtn" id="acctBtn" aria-haspopup="true" aria-expanded="false"><span class="pl">${esc(pl?.name||"No planner")}</span><span class="av">${esc(initials(me.name||me.email))}</span></button><div class="menu" id="acctMenu" hidden role="menu">
+ <div class="mwho"><b>${esc(me.name)}</b><span>${esc(me.email)}</span></div>
+ <div class="mlbl">Planners</div>${planners.map(p=>`<button type="button" role="menuitemradio" aria-checked="${p.id===PID}" data-pl="${esc(p.id)}">${p.id===PID?ICON.chk:'<i class="sp12"></i>'}<span>${esc(p.name)}</span>${p.role==="owner"?"":`<small>Member</small>`}</button>`).join("")}
+ <button type="button" role="menuitem" id="mNew">${ICON.plus}<span>New planner</span></button><hr>
+ <a role="menuitem" href="/team">Team and settings</a><button type="button" role="menuitem" id="mOut">Sign out</button></div>`;
+ const btn=$("acctBtn"),menu=$("acctMenu"),close=()=>{menu.hidden=true;btn.setAttribute("aria-expanded","false")};
+ btn.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;btn.setAttribute("aria-expanded",String(!menu.hidden))};
+ menu.onclick=e=>e.stopPropagation();document.addEventListener("click",close,{once:true});
+ menu.querySelectorAll("[data-pl]").forEach(b=>b.onclick=async()=>{close();if(b.dataset.pl!==PID){await openPlanner(b.dataset.pl);go(view==="team"?"team":view==="clients"?"clients":view,"",true)}});
+ $("mNew").onclick=()=>{close();newPlannerBox()};$("mOut").onclick=signOut;menu.querySelector("a").onclick=()=>close()}
+addEventListener("keydown",e=>{if(e.key==="Escape"){const m=$("acctMenu");if(m&&!m.hidden){m.hidden=true;$("acctBtn").focus()}}});
+function newPlannerBox(){const m=$("modal");m.hidden=false;m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="npT"><h2 id="npT">New planner</h2><p>A separate space with its own clients, posts and team.</p><label class="f"><span>Planner name</span><input class="inp" id="npName" placeholder="e.g. Falsewinger Agency" maxlength="80"></label><span class="warn" id="npErr"></span><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="npNo">Cancel</button><button class="btn pri" type="button" id="npYes">Create planner</button></div></div>`;
+ $("npName").focus();$("npNo").onclick=closeModal;$("npName").onkeydown=e=>{if(e.key==="Enter")$("npYes").click()};
+ $("npYes").onclick=async()=>{const n=$("npName").value.trim();if(!n){$("npErr").textContent="Give the planner a name.";return}try{const p=await apiReq("POST","planners",{name:n});planners.push(p);closeModal();await openPlanner(p.id);go("overview","",true);toast(`${n} created`)}catch(e){$("npErr").textContent=e.message}}}
+function noPlanner(){$("head").innerHTML="<h1>Create a planner</h1>";$("vClients").innerHTML=`<section class="card welcome"><img class="mascot" src="stashirl-512.png" alt="" width="88" height="88"><h2>You're not in any planner yet.</h2><p style="margin:0;color:var(--muted)">Create one for your agency, or ask a planner owner for an invite link.</p><div><button class="btn pri" type="button" id="npGo">${ICON.plus}Create a planner</button></div></section>`;$("npGo").onclick=newPlannerBox}
+
+/* sign in, sign up, invite, reset */
+function authShell(title,sub,inner){return `<div class="authwrap"><section class="card authcard"><img class="mascot" src="stashirl-512.png" alt="" width="72" height="72"><h1>${title}</h1>${sub?`<p class="asub">${sub}</p>`:""}${inner}</section></div>`}
+const googleBtn=(q)=>CONFIG.google?`<a class="btn gbtn" href="/auth/google?${q}"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</a><div class="or"><span>or</span></div>`:"";
+function renderAuth(){const el=$("vAuth"),qs=new URLSearchParams(location.search),next=qs.get("next")||"",invite=qs.get("invite")||"",err=qs.get("error");
+ const keep=new URLSearchParams();if(next)keep.set("next",next);if(invite)keep.set("invite",invite);const kq=keep.toString()?"?"+keep:"";
+ const gq=new URLSearchParams({next:next||"/overview"});if(invite)gq.set("invite",invite);
+ const done=async j=>{if(j.planner)store.set("planner",j.planner);location.href=next&&next.startsWith("/")&&!next.startsWith("//")?next:"/overview"};
+ if(view==="login"){el.innerHTML=authShell("Welcome back",invite?"Sign in to accept your invite.":"",`${googleBtn(gq)}<form class="aform" id="aF" novalidate><label class="f"><span>Email</span><input class="inp" id="aEmail" type="email" autocomplete="email" required></label><label class="f"><span>Password</span><input class="inp" id="aPass" type="password" autocomplete="current-password" required></label><span class="warn" id="aErr" role="alert">${err==="google"?"Google sign-in isn't set up yet.":err?esc(err):""}</span><button class="btn pri" type="submit">Sign in</button></form><p class="aalt">New here? <a href="/signup${kq}">Create an account</a></p><p class="aalt small">Forgot your password? Ask your planner's owner for a reset link.</p>`);
+  $("aF").onsubmit=async e=>{e.preventDefault();const b=e.submitter||$("aF").querySelector("button");b.disabled=true;$("aErr").textContent="";try{done(await apiReq("POST","login",{email:$("aEmail").value,password:$("aPass").value,invite}))}catch(x){$("aErr").textContent=x.message;b.disabled=false}};setTimeout(()=>$("aEmail").focus(),30);return}
+ if(view==="signup"){el.innerHTML=authShell("Create your account",invite?"Then you'll join the planner you were invited to.":"Plan every client's posts in one calm place.",`${googleBtn(gq)}<form class="aform" id="aF" novalidate><label class="f"><span>Your name</span><input class="inp" id="aName" autocomplete="name" maxlength="80"></label><label class="f"><span>Email</span><input class="inp" id="aEmail" type="email" autocomplete="email" required></label><label class="f"><span>Password <em>At least 8 characters</em></span><input class="inp" id="aPass" type="password" autocomplete="new-password" minlength="8" required></label>${invite?"":`<label class="f"><span>Agency or planner name <em>You can change it later</em></span><input class="inp" id="aPl" placeholder="e.g. Falsewinger Agency" maxlength="80"></label>`}<span class="warn" id="aErr" role="alert"></span><button class="btn pri" type="submit">Create account</button></form><p class="aalt">Already have an account? <a href="/login${kq}">Sign in</a></p>`);
+  $("aF").onsubmit=async e=>{e.preventDefault();const b=$("aF").querySelector("button");if($("aPass").value.length<8){$("aErr").textContent="Use at least 8 characters for your password.";$("aPass").focus();return}b.disabled=true;$("aErr").textContent="";try{done(await apiReq("POST","signup",{name:$("aName").value,email:$("aEmail").value,password:$("aPass").value,planner:$("aPl")?.value||"",invite}))}catch(x){$("aErr").textContent=x.message;b.disabled=false}};setTimeout(()=>$("aName").focus(),30);return}
+ if(view==="invite"){el.innerHTML=authShell("You're invited","Checking your invite…","");
+  apiReq("GET","invites/"+encodeURIComponent(routeToken)).then(j=>{const t=encodeURIComponent(routeToken);
+   if(me){el.innerHTML=authShell(`Join ${esc(j.planner)}`,`${esc(j.inviter||"The owner")} invited you. You're signed in as ${esc(me.email)}.`,`<div class="aform"><span class="warn" id="aErr" role="alert"></span><button class="btn pri" type="button" id="aJoin">Join planner</button></div><p class="aalt">Not you? <button type="button" class="linkbtn" id="aOut">Sign out</button></p>`);
+    $("aJoin").onclick=async()=>{try{const r=await apiReq("POST",`invites/${t}/accept`);store.set("planner",r.planner);location.href="/overview"}catch(x){$("aErr").textContent=x.message}};$("aOut").onclick=async()=>{try{await apiReq("POST","logout")}catch(e){}location.reload()}}
+   else el.innerHTML=authShell(`Join ${esc(j.planner)}`,`${esc(j.inviter||"The owner")} invited you to plan content together.`,`<div class="aform"><a class="btn pri" href="/signup?invite=${t}">Create an account</a><a class="btn" href="/login?invite=${t}">I already have an account</a></div>`)})
+  .catch(x=>{el.innerHTML=authShell("This invite doesn't work",esc(x.message),`<div class="aform"><a class="btn" href="/login">Go to sign in</a></div>`)});return}
+ if(view==="reset"){el.innerHTML=authShell("Set a new password","Choose a new password for your account.",`<form class="aform" id="aF" novalidate><label class="f"><span>New password <em>At least 8 characters</em></span><input class="inp" id="aPass" type="password" autocomplete="new-password" minlength="8"></label><label class="f"><span>Type it again</span><input class="inp" id="aPass2" type="password" autocomplete="new-password"></label><span class="warn" id="aErr" role="alert"></span><button class="btn pri" type="submit">Save password</button></form>`);
+  $("aF").onsubmit=async e=>{e.preventDefault();const a=$("aPass").value;if(a.length<8){$("aErr").textContent="Use at least 8 characters.";return}if(a!==$("aPass2").value){$("aErr").textContent="The two passwords don't match.";return}try{await apiReq("POST","reset/"+encodeURIComponent(routeToken),{password:a});location.href="/overview"}catch(x){$("aErr").textContent=x.message}};return}}
+
+/* team and settings */
+async function renderTeam(){const el=$("vTeam"),pl=planners.find(x=>x.id===PID),owner=pl?.role==="owner";if(!pl){el.innerHTML="";return}
+ const list=Object.values(members).sort((a,b)=>(b.role==="owner")-(a.role==="owner")||a.name.localeCompare(b.name));
+ const local=store.get("data",null),lp=(local?.posts||[]).filter(p=>!p.sample),lc=(local?.clients||[]).filter(c=>!c.sample);
+ el.innerHTML=`<div class="team">
+ <section class="card tsec"><h2>Planner</h2>${owner?`<div class="trow"><input class="inp" id="tpName" value="${esc(pl.name)}" maxlength="80" aria-label="Planner name"><button class="btn" type="button" id="tpSave">Rename</button></div>`:`<p>${esc(pl.name)} <span class="muted">· You're a member</span></p>`}</section>
+ <section class="card tsec"><h2>People <small>${list.length}</small></h2><div class="plist">${list.map(m=>`<div class="prow"><span class="av">${esc(initials(m.name||m.email))}</span><div class="pt"><b>${esc(m.name||m.email)}${m.id===myId?" (you)":""}</b><small>${esc(m.email)} · ${m.role==="owner"?"Owner":"Member"}</small></div><div class="pa">${owner&&m.id!==myId?`<button class="btn sm" type="button" data-rs="${esc(m.id)}">Reset link</button><button class="btn sm quiet bad" type="button" data-rm="${esc(m.id)}">Remove</button>`:""}${!owner&&m.id===myId?`<button class="btn sm quiet bad" type="button" id="tLeave">Leave planner</button>`:""}</div></div>`).join("")}</div>
+  ${owner?`<div class="invite"><div><b>Invite someone</b><p>Make a link and send it on WhatsApp or email. Each link works once, for 7 days.</p></div><button class="btn pri" type="button" id="tInv">Create invite link</button></div><div id="tLink"></div>`:""}</section>
+ <section class="card tsec"><h2>Your account</h2><div class="trow"><input class="inp" id="tMe" value="${esc(me.name)}" maxlength="80" aria-label="Your name"><button class="btn" type="button" id="tMeSave">Save name</button></div><p class="muted">${esc(me.email)}${me.hasGoogle?" · Google sign-in on":""}</p><div><button class="btn" type="button" id="tOut">Sign out</button></div></section>
+ ${lp.length||lc.length?`<section class="card tsec"><h2>Plan saved in this browser</h2><p class="muted">This browser has ${lc.length} client${lc.length===1?"":"s"} and ${lp.length} post${lp.length===1?"":"s"} from before you had an account.</p><div><button class="btn" type="button" id="tImp">Copy them into ${esc(pl.name)}</button></div></section>`:""}
+ ${owner?`<section class="card tsec danger"><h2>Delete planner</h2><p class="muted">Deletes every client, post and checklist in ${esc(pl.name)} for everyone. This can't be undone.</p><div><button class="btn bad" type="button" id="tDel">Delete ${esc(pl.name)}</button></div></section>`:""}</div>`;
+ const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
+ on("tpSave",async()=>{const n=$("tpName").value.trim();if(!n)return;try{await apiReq("PATCH",`planners/${PID}`,{name:n});pl.name=n;render();toast("Planner renamed")}catch(e){toast(e.message)}});
+ on("tMeSave",async()=>{const n=$("tMe").value.trim();if(!n)return;try{await apiReq("PATCH","me",{name:n});me.name=n;if(members[myId])members[myId].name=n;render();toast("Name saved")}catch(e){toast(e.message)}});
+ on("tOut",signOut);
+ on("tInv",async()=>{try{const j=await apiReq("POST",`planners/${PID}/invites`);j.url=location.origin+j.path;$("tLink").innerHTML=`<div class="linkbox"><input class="inp" readonly value="${esc(j.url)}" id="tLinkIn" aria-label="Invite link"><button class="btn pri" type="button" id="tCopy">Copy</button></div>`;$("tLinkIn").select();$("tCopy").onclick=()=>copyText(j.url,"Invite link copied")}catch(e){toast(e.message)}});
+ el.querySelectorAll("[data-rs]").forEach(b=>b.onclick=async()=>{const m=members[b.dataset.rs];try{const j=await apiReq("POST",`planners/${PID}/members/${m.id}/reset`);j.url=location.origin+j.path;copyBox(`Password reset link for ${m.name||m.email}`,`${j.url}\n\nThis link works once, for 24 hours. It signs ${m.name||"them"} out everywhere and lets them choose a new password.`)}catch(e){toast(e.message)}});
+ el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const m=members[b.dataset.rm];confirmBox(`Remove ${m.name||m.email}?`,`They'll lose access to ${pl.name}. Their account stays.`,"Remove",async()=>{try{await apiReq("DELETE",`planners/${PID}/members/${m.id}`);delete members[m.id];renderTeam();toast("Removed")}catch(e){toast(e.message)}})});
+ on("tLeave",()=>confirmBox(`Leave ${pl.name}?`,"You'll need a new invite link to come back.","Leave",async()=>{try{await apiReq("DELETE",`planners/${PID}/members/${myId}`);planners=planners.filter(x=>x.id!==PID);await openPlanner(planners[0]?.id);go("overview","",true)}catch(e){toast(e.message)}}));
+ on("tDel",()=>confirmBox(`Delete ${pl.name}?`,"Every client, post and checklist in it is deleted for everyone. This can't be undone.","Delete planner",async()=>{try{await apiReq("DELETE",`planners/${PID}`);planners=planners.filter(x=>x.id!==PID);await openPlanner(planners[0]?.id);go("overview","",true);toast("Planner deleted")}catch(e){toast(e.message)}}));
+ on("tImp",async()=>{const b=$("tImp");b.disabled=true;b.textContent="Copying…";for(const c of lc)await serverPut("clients",{...normClient(c),sample:false});for(const p of lp)await serverPut("posts",{...normPost(p),sample:false});applyDocs([]);store.set("data",null);render();toast(`Copied ${lc.length} clients and ${lp.length} posts`)})}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast("Select the link and copy it")}}
+
 /* ---------- render ---------- */
-function renderBody(){if(routeSlug&&!F.client){notFound();return}$("vToday").hidden=view!=="overview";$("vCal").hidden=view!=="calendar";$("vBoard").hidden=view!=="board";$("vReview").hidden=view!=="review";$("vClients").hidden=view!=="clients";
+function renderBody(){const auth=API&&AUTHV.includes(view);document.body.classList.toggle("authpage",auth);$("vAuth").hidden=!auth;$("vTeam").hidden=view!=="team";if(auth){["vToday","vCal","vBoard","vReview","vClients"].forEach(i=>$(i).hidden=true);renderAuth();return}
+ if(API&&mode==="server"&&!PID){["vToday","vCal","vBoard","vReview"].forEach(i=>$(i).hidden=true);$("vClients").hidden=false;$("attn").hidden=true;noPlanner();return}
+ if(view==="team"){["vToday","vCal","vBoard","vReview","vClients"].forEach(i=>$(i).hidden=true);$("attn").hidden=true;renderTeam();return}
+ if(routeSlug&&!F.client){notFound();return}$("vToday").hidden=view!=="overview";$("vCal").hidden=view!=="calendar";$("vBoard").hidden=view!=="board";$("vReview").hidden=view!=="review";$("vClients").hidden=view!=="clients";
  if(view==="overview")renderToday();else if(view==="calendar")renderCal();else if(view==="board")renderBoard();else if(view==="review")renderReview();else renderClients();renderAttn()}
-function render(){applySlug();renderCrumb();setTitle();const a=document.activeElement?.id;renderTabs();renderHead();renderNote();renderBody();if(a==="q"){const q=$("q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}
+function render(){applySlug();renderCrumb();setTitle();renderAcct();const a=document.activeElement?.id;renderTabs();renderHead();renderNote();renderBody();if(a==="q"){const q=$("q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}
 addEventListener("hashchange",()=>{if(!PATHS)route()});
 addEventListener("claude:export",e=>e.detail.setRows("main",vis().sort(sortP).map(p=>({Date:p.date,Time:p.time,Client:client(p.clientId).name,Platform:PLAT[p.platform]?.n,Format:p.format,Stage:SN[p.status].n,Post:p.title,Caption:p.caption,Campaign:p.campaign||"",Owner:p.owner||""}))));
 
@@ -800,8 +960,8 @@ addEventListener("claude:export",e=>e.detail.setRows("main",vis().sort(sortP).ma
 function setData(posts,clients){S={posts:posts.map(normPost),clients:[]};clients.map(normClient).forEach(c=>{c.slug=c.slug&&!S.clients.some(x=>x.slug===c.slug)?c.slug:uniqueSlug(c.name,c.id);S.clients.push(c)})}
 async function loadLocal(){let d=store.get("data",null);if(!d){try{d=await (await fetch("sample.json")).json()}catch(e){d={posts:[],clients:[]}}}
  if(mode!=="shared"){setData(d.posts||[],d.clients||[]);R=store.get("routine",null)||DEF_ROUTINE.map(([text,days],i)=>({id:"d"+i,text,days,order:i}));T=store.get("ticks-"+TODAY,{});routineLoaded=true;mode="local";render()}}
-route();loadLocal();
-(async()=>{try{db=await window.claude?.use?.("db")}catch(e){db=null}if(!db)return;
+if(API)bootServer();else{route();loadLocal();startClaude()}
+function startClaude(){(async()=>{try{db=await window.claude?.use?.("db")}catch(e){db=null}if(!db)return;
  const got={};const live={posts:[],clients:[]};
  const sub=name=>db.collection(name).onSnapshot(snap=>{if(snap.metadata?.fromCache&&!snap.docs.length)return;live[name]=snap.docs.map(d=>d.data());got[name]=true;
   if(got.posts&&got.clients){mode="shared";setData(live.posts,live.clients);if(draft&&!$("drawer").hidden){/* keep the open editor as is */}render()}},()=>{});
@@ -809,7 +969,7 @@ route();loadLocal();
  db.collection("routine").onSnapshot(snap=>{if(snap.metadata?.fromCache&&!snap.docs.length)return;R=snap.docs.map(d=>d.data());routineLoaded=true;if(mode==="shared"&&view==="overview")renderToday()},()=>{});
  const onTicks=snap=>{const t={};snap.docs.forEach(d=>{const x=d.data();if(x.date===TODAY)t[x.key]={by:x.by,at:x.at}});T=t;if(mode==="shared"&&view==="overview")renderToday()};
  let q;try{q=db.collection("ticks").where("date","==",TODAY)}catch(e){q=db.collection("ticks")}
- try{q.onSnapshot(onTicks,()=>{db.collection("ticks").onSnapshot(onTicks,()=>{})})}catch(e){db.collection("ticks").onSnapshot(onTicks,()=>{})}})();
+ try{q.onSnapshot(onTicks,()=>{db.collection("ticks").onSnapshot(onTicks,()=>{})})}catch(e){db.collection("ticks").onSnapshot(onTicks,()=>{})}})()}
 setInterval(()=>{if(iso(new Date())!==TODAY&&$("drawer").hidden&&$("modal").hidden)location.reload()},60000);
 (async()=>{try{assets=await window.claude?.use?.("assets")}catch(e){assets=null}if(draft&&!$("drawer").hidden)drawPost()})();
 (async()=>{try{sample=await window.claude?.use?.("sample")}catch(e){sample=null}if(draft&&!$("drawer").hidden)drawPost()})();
