@@ -51,24 +51,23 @@ button{cursor:pointer}
 .cloud{width:3.5em;position:absolute;bottom:-1.4em;left:-1.1em;opacity:0;transition:all .4s}
 .switch input:checked~.slider .cloud{opacity:1}
 @media(max-width:760px){.switch{font-size:11px}}
-/* Desktop section switch: same radio-input style as the mobile bar */
+/* Desktop section switch: quiet, only the current page is lit */
 @media(min-width:761px){
-.tabs{flex:0 1 auto;padding:4px;border-radius:10px;background:#000;gap:2px}
-.tabs a{position:relative;height:40px;padding:0 20px;border-radius:0;color:#fff;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.2px;background:linear-gradient(to bottom,#333333,#242323);border-top:1px solid #4e4d4d;box-shadow:0 10px 4px 1px rgba(0,0,0,.2);text-shadow:-1px -1px 1px rgba(224,224,224,.1),0 2px 3px rgba(0,0,0,.3);transition:all .1s linear}
-.tabs a:first-child{border-radius:6px 0 0 6px}.tabs a:last-child{border-radius:0 6px 6px 0}
-.tabs a:hover{background:linear-gradient(to bottom,#333333,#242323);color:#fff}
-.tabs a.on{color:#cae2fd;background:#1d1d1d;border-top:none;box-shadow:none;text-shadow:0 0 12px #cae2fd}
+.tabs{flex:0 1 auto;margin:0 auto;gap:2px;padding:0}
+.acct{margin-left:auto}
+.tabs a{position:relative;height:34px;padding:0 14px;border-radius:8px;color:var(--muted);font-size:13.5px;font-weight:500;text-transform:none;letter-spacing:0;background:transparent;border:0;box-shadow:none;text-shadow:none;transition:background .15s,color .15s}
+.tabs a:hover{background:var(--hover);color:var(--text)}
+.tabs a.on{color:#E5E7EB;background:#2A2A2A;text-shadow:none;box-shadow:none;border:0}
 }
 @media(max-width:380px){.tabs a{font-size:11.5px}.brand span{display:none}}
 @media(max-width:760px){.top{padding:0 12px;gap:8px;backdrop-filter:none;background:var(--panel)}.brand{margin-right:auto}
- /* Mobile section switch: radio-input style from Uiverse.io by laksh_7112 */
- .tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:25;display:flex;gap:2px;padding:4px;border-radius:10px;background:#000;box-shadow:0 8px 24px rgba(0,0,0,.25)}
- .tabs a{flex:1;min-width:0;height:54px;padding:4px 2px;border-radius:0;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;color:#fff;font-size:11px;font-weight:800;line-height:12px;text-transform:uppercase;letter-spacing:0;background:linear-gradient(to bottom,#333333,#242323);border-top:1px solid #4e4d4d;box-shadow:0 17px 5px 1px rgba(0,0,0,.2);text-shadow:-1px -1px 1px rgba(224,224,224,.1),0 2px 3px rgba(0,0,0,.3);transition:all .1s linear}
- .tabs a:first-child{border-radius:6px 0 0 6px}.tabs a:last-child{border-radius:0 6px 6px 0}
- .tabs a:hover{background:linear-gradient(to bottom,#333333,#242323);color:#fff}
- .tabs a.on{color:#cae2fd;background:#1d1d1d;border-top:none;box-shadow:none;text-shadow:0 0 12px #cae2fd}
+ /* Mobile section switch: quiet, only the current page is lit */
+ .tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:25;display:flex;gap:2px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--border);box-shadow:none}
+ .tabs a{flex:1;min-width:0;height:44px;padding:0 2px;border-radius:9px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;color:var(--muted);font-size:11.5px;font-weight:500;line-height:1.2;text-transform:none;letter-spacing:0;background:transparent;border:0;box-shadow:none;text-shadow:none}
+ .tabs a:hover{background:var(--hover);color:var(--text)}
+ .tabs a.on{color:#E5E7EB;background:#2A2A2A;text-shadow:none;box-shadow:none}
  .tabs a.on::before{display:none}
- .tabs em{position:absolute;top:4px;right:4px;min-width:16px;height:16px;font-size:10px;padding:0 4px}
+ .tabs em{position:absolute;top:3px;right:3px;min-width:16px;height:16px;font-size:10px;padding:0 4px}
  main{padding-bottom:96px}.toast{bottom:calc(76px + env(safe-area-inset-bottom))}
  body.authpage .tabs{display:none}}
 </style>
@@ -224,9 +223,9 @@ textarea{height:auto;padding:10px 11px;resize:vertical;line-height:1.5}
 </style>
 <style>
 .acct{position:relative;flex:none}
-.acctbtn{display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 12px;border-radius:18px;border:1px solid var(--border);background:var(--panel)}
+.acctbtn{display:flex;align-items:center;gap:8px;height:36px;padding:0 3px;border-radius:18px;border:1px solid var(--border);background:var(--panel)}
 .acctbtn:hover{border-color:var(--border-strong)}
-.acctbtn .pl{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:13px}
+.acctbtn .pl{display:none;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:13px}
 .av{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
 .menu{position:absolute;right:0;top:44px;z-index:30;width:260px;padding:6px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--pop)}
 .menu .mwho{display:grid;padding:8px 10px 10px;border-bottom:1px solid var(--border);margin-bottom:4px}
