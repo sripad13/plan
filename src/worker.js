@@ -162,9 +162,26 @@ const clearAttempts = (env, key) => env.DB.prepare("DELETE FROM login_attempts W
 async function createUser(env, { email, name, password, googleSub }) {
   const id = newId("u");
   const pw = password ? await hashPassword(password) : null;
+  const now = Date.now();
   await env.DB.prepare("INSERT INTO users (id, email, name, pass_hash, pass_salt, google_sub, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-    .bind(id, email, name, pw?.hash ?? null, pw?.salt ?? null, googleSub ?? null, Date.now()).run();
+    .bind(id, email, name, pw?.hash ?? null, pw?.salt ?? null, googleSub ?? null, now).run();
+  await logSignup(env, { name, email, signed_up: new Date(now).toISOString(), method: googleSub ? "google" : "password" });
   return id;
+}
+
+// Copies each new signup to a sheet (see README). Never blocks or fails the signup.
+async function logSignup(env, row) {
+  if (!env.SIGNUP_WEBHOOK) return;
+  try {
+    await fetch(env.SIGNUP_WEBHOOK, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(row),
+      signal: AbortSignal.timeout(4000),
+    });
+  } catch (e) {
+    console.error("signup log failed", e);
+  }
 }
 
 async function createPlanner(env, userId, name) {
