@@ -2,24 +2,41 @@
 
 A calm content planner for digital marketing agencies. Plan every client's posts, get approvals and tick off the day.
 
+Live at **https://plan.falsewinger.com**
+
+## Pages
+
+| Address | What it shows |
+| --- | --- |
+| `/` | Landing page |
+| `/overview` | Today's posts, follow-ups and the team's daily routine |
+| `/calendar` | Month, week and list views for all clients |
+| `/board` | Idea → In progress → With client → Approved → Posted |
+| `/review` | Posts waiting for client approval |
+| `/clients` | Every client and their settings |
+| `/{client}` | One client's overview, e.g. `/monsoon-coffee-co` |
+| `/{client}/calendar`, `/{client}/board`, `/{client}/review` | One client's calendar, board and review |
+
+A client's address comes from its name and can be changed in the client's settings.
+
+## How the files fit together
+
 - `index.html` is the landing page.
-- `app/` is the planner itself. Open `app/index.html` in a browser, no build step.
+- `404.html` is the planner. Static hosts serve it for every address that isn't a real file, which is what makes `/calendar` and `/{client}/calendar` work with no server code. Its `<base href="/" data-paths>` tag switches the planner to real addresses.
+- `fonts/`, `owl.png` and `sample.json` are used by both pages. `assets/shots/` holds the landing page screenshots.
+- `app/` only redirects the old `/app/` link to `/overview`.
+- `CNAME` sets the custom domain for GitHub Pages.
 
-## What's in the planner
+There is no build step.
 
-- **Today**: a daily checklist built from the plan (posts going out, approvals to chase, clients below target) plus the team's own routine.
-- **Calendar**: month, week and list views. Drag posts between days.
-- **Board**: Idea → In progress → With client → Approved → Posted.
-- **Review**: clients flip posts from Pending to Approved, or request changes with a note.
-- **Clients**: colour, platforms, posts per week, posting days and times, brand voice and usual hashtags.
-- **Post editor**: live preview per platform, character limits, next free slot, repeat posts, comments with team-only notes.
+## Hosting on plan.falsewinger.com
+
+**GitHub Pages:** Settings → Pages → Deploy from a branch → `main` / root. The `CNAME` file sets the domain. Then add a DNS record for `plan.falsewinger.com`: type `CNAME`, value `sripad13.github.io`. If the DNS is on Cloudflare, set the record to "DNS only" until GitHub has issued the HTTPS certificate.
+
+**Cloudflare Pages** also works: connect this repo, no build command, output directory `/`, then add `plan.falsewinger.com` as a custom domain.
+
+On both hosts the planner pages are served from `404.html`, so the browser receives a 404 status for them even though the page works normally.
 
 ## Where data is saved
 
-Opened from this repo (or GitHub Pages), the planner saves to the browser's local storage and starts with sample clients and posts.
-
-The version hosted on Claude also shares data with the team, supports image and video uploads, and writes captions with AI. Those features need Claude's page runtime and switch off automatically here.
-
-## Publish with GitHub Pages
-
-Settings → Pages → Deploy from branch → `main` / root. The landing page is the site home and the planner is at `/app/`.
+Opened from this site, the planner saves to the visitor's own browser and starts with sample clients and posts. The version hosted on Claude also shares data with the team, supports image and video uploads, and writes captions with AI. Those need Claude's page runtime and switch off automatically here.
