@@ -51,6 +51,14 @@ button{cursor:pointer}
 .cloud{width:3.5em;position:absolute;bottom:-1.4em;left:-1.1em;opacity:0;transition:all .4s}
 .switch input:checked~.slider .cloud{opacity:1}
 @media(max-width:760px){.switch{font-size:11px}}
+/* Desktop section switch: same radio-input style as the mobile bar */
+@media(min-width:761px){
+.tabs{flex:0 1 auto;padding:4px;border-radius:10px;background:#000;gap:2px}
+.tabs a{position:relative;height:40px;padding:0 20px;border-radius:0;color:#fff;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.2px;background:linear-gradient(to bottom,#333333,#242323);border-top:1px solid #4e4d4d;box-shadow:0 10px 4px 1px rgba(0,0,0,.2);text-shadow:-1px -1px 1px rgba(224,224,224,.1),0 2px 3px rgba(0,0,0,.3);transition:all .1s linear}
+.tabs a:first-child{border-radius:6px 0 0 6px}.tabs a:last-child{border-radius:0 6px 6px 0}
+.tabs a:hover{background:linear-gradient(to bottom,#333333,#242323);color:#fff}
+.tabs a.on{color:#cae2fd;background:#1d1d1d;border-top:none;box-shadow:none;text-shadow:0 0 12px #cae2fd}
+}
 @media(max-width:380px){.tabs a{font-size:11.5px}.brand span{display:none}}
 @media(max-width:760px){.top{padding:0 12px;gap:8px;backdrop-filter:none;background:var(--panel)}.brand{margin-right:auto}
  /* Mobile section switch: radio-input style from Uiverse.io by laksh_7112 */
