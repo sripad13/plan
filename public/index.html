@@ -238,6 +238,90 @@ details p{color:var(--muted);margin-top:10px}
 footer{border-top:1px solid var(--border);padding:28px 0;color:var(--faint);font-size:14px}
 footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 </style>
+<style>
+.flow{padding:96px 0;border-top:1px solid var(--border)}
+.flow .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:64px}
+.flow .lead{position:sticky;top:120px;align-self:start}
+.flow .lead h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.03em;line-height:1.1}
+.flow .lead p{color:var(--muted);margin-top:14px;max-width:34ch}
+.flow .track{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:10px}
+.flow .track li{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:15px;transition:color .25s ease}
+.flow .track li i{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-style:normal;font-size:13px;transition:all .25s ease}
+.flow .track li.on{color:var(--text)}
+.flow .track li.on i{background:var(--accent);border-color:var(--accent);color:#fff}
+.flow .panel{min-height:62vh;display:grid;align-content:center}
+.flow .card{border:1px solid var(--border);border-radius:20px;background:var(--panel);padding:32px;opacity:.35;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
+.flow .card.on{opacity:1;transform:none}
+.flow .card .n{font-size:13px;color:var(--accent-text);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.flow .card h3{font-size:clamp(24px,2.6vw,30px);letter-spacing:-.02em;margin:10px 0 10px;font-weight:500}
+.flow .card p{color:var(--muted)}
+.flow .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.flow .chips span{border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--muted)}
+.flow .panel+.panel{margin-top:0}
+@media(max-width:860px){
+  .flow .wrap{grid-template-columns:1fr;gap:32px}
+  .flow .lead{position:static}
+  .flow .track{display:none}
+  .flow .panel{min-height:0;margin-bottom:16px}
+  .flow .card{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){.flow .card,.flow .track li,.flow .track li i{transition:none}}
+</style>
+<section class="flow" id="flow" aria-labelledby="flowT"><div class="wrap">
+  <div class="lead">
+    <h2 id="flowT">From plan to publish.</h2>
+    <p>Each post moves through four stages. Your team sees where it stands at every step.</p>
+    <ol class="track" aria-hidden="true">
+      <li data-i="0"><i>1</i>Plan</li>
+      <li data-i="1"><i>2</i>Create</li>
+      <li data-i="2"><i>3</i>Approve</li>
+      <li data-i="3"><i>4</i>Publish</li>
+    </ol>
+  </div>
+  <div class="steps-col">
+    <div class="panel" data-i="0"><div class="card">
+      <div class="n">Step 1 · Plan</div>
+      <h3>Lay out the month for every client.</h3>
+      <p>Choose the platforms and posting slots for each client, then drop ideas onto the calendar on the days they belong.</p>
+      <div class="chips"><span>Calendar</span><span>Posting slots</span><span>Client colours</span></div>
+    </div></div>
+    <div class="panel" data-i="1"><div class="card">
+      <div class="n">Step 2 · Create</div>
+      <h3>Write the caption and check the preview.</h3>
+      <p>Each post shows how it will look on its platform, with that platform's character limit, before anyone approves it.</p>
+      <div class="chips"><span>Live preview</span><span>Character limits</span><span>Notes</span></div>
+    </div></div>
+    <div class="panel" data-i="2"><div class="card">
+      <div class="n">Step 3 · Approve</div>
+      <h3>Get the client's yes in one flip.</h3>
+      <p>Send the batch to the Review screen. Pending and approved posts sit side by side, so nothing gets missed.</p>
+      <div class="chips"><span>Pending</span><span>Approved</span><span>Comments</span></div>
+    </div></div>
+    <div class="panel" data-i="3"><div class="card">
+      <div class="n">Step 4 · Publish</div>
+      <h3>Post it, then mark it done.</h3>
+      <p>Stash Ideas doesn't post for you yet. Publish from your usual tools, then mark the post as posted so the whole team sees it go out.</p>
+      <div class="chips"><span>Mark as posted</span><span>Daily checklist</span></div>
+    </div></div>
+  </div>
+</div></section>
+<script>
+(function(){
+  var panels=[].slice.call(document.querySelectorAll('.flow .panel'));
+  var track=[].slice.call(document.querySelectorAll('.flow .track li'));
+  function set(i){
+    panels.forEach(function(p){p.querySelector('.card').classList.toggle('on',+p.dataset.i===i)});
+    track.forEach(function(t){t.classList.toggle('on',+t.dataset.i===i)});
+  }
+  if(!('IntersectionObserver' in window)){set(0);return;}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting)set(+e.target.dataset.i)});
+  },{rootMargin:'-45% 0px -45% 0px'});
+  panels.forEach(function(p){io.observe(p)});
+  set(0);
+})();
+</script>
+
 <section class="end"><div class="wrap"><div class="endbox">
   <img src="/stashirl-512.png" alt="" width="84" height="84" style="width:84px;height:84px;margin:0 auto 16px">
   <h2>Plan tomorrow's posts in the next five minutes.</h2>
