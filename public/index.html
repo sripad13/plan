@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stash Ideas · Content planner for agencies</title>
-<meta name="description" content="A calm content planner for digital marketing agencies. Plan every client's posts, get approvals and tick off the day, in one clean screen.">
+<meta name="description" content="A calm content planner for social media managers, agency teams and freelancers. Plan every brand's posts, get client approval and tick off the day, in one clean screen.">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -67,23 +67,40 @@ img{display:block;max-width:100%;height:auto}
 <section class="hero"><div class="wrap">
   <img class="hm" src="/stashirl-512.png" alt="Stash Ideas squirrel" width="112" height="112">
   <h1>Every client's content, in one calm place.</h1>
-  <p>A content planner for digital marketing agencies. Plan posts for every brand, get client approval and tick off the day, without the clutter.</p>
+  <p>For social media managers and agency teams who run many brands. Plan posts for every client, get approval in one flip and tick off the day, without the clutter.</p>
   <div class="cta"><a class="btn pri" href="/signup">Create your planner</a><a class="btn" href="/login">Sign in</a></div>
   <div class="shot desk"><div class="bar"><i></i><i></i><i></i></div><img src="/assets/shots/today.webp" width="1280" height="820" alt="The Overview: progress for the day, posts going out, follow-ups and the team's daily routine checklist"></div>
   <div class="shot phone"><img src="/assets/shots/today-phone.webp" width="390" height="800" alt="The Overview on a phone"></div>
 </div></section>
 
 <style>
-.points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:72px 0 24px;text-align:center}
-.points b{display:block;font-weight:500;font-size:18px;margin-bottom:6px}
-.points span{color:var(--muted);font-size:15.5px}
-@media(max-width:700px){.points{grid-template-columns:1fr;text-align:left;padding-top:56px}}
+.who{padding:72px 0 8px}
+.who h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.03em;text-align:center;margin:0 auto 12px;max-width:22ch}
+.who>.wrap>p{text-align:center;color:var(--muted);max-width:560px;margin:0 auto 44px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{border:1px solid var(--border);border-radius:18px;background:var(--panel);padding:30px}
+.card .tag{display:inline-block;font-size:13px;font-weight:500;color:var(--accent-text);background:var(--accent-soft);border-radius:999px;padding:4px 12px;margin-bottom:16px}
+.card h3{font-size:22px;letter-spacing:-.02em;margin-bottom:10px}
+.card .pain{color:var(--muted);font-size:16px}
+.card ul{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:9px;color:var(--text-2);font-size:16px;border-top:1px solid var(--border);padding-top:18px}
+.card li{display:flex;gap:10px}
+.card li::before{content:"";flex:none;width:14px;height:8px;margin-top:7px;border-left:2px solid var(--up);border-bottom:2px solid var(--up);transform:rotate(-45deg)}
+@media(max-width:760px){.cards{grid-template-columns:1fr}}
 </style>
-<section class="wrap points" aria-label="Why it helps">
-  <div><b>One screen to start the day</b><span>See what goes out today, who needs chasing and what your team still has to do.</span></div>
-  <div><b>Approvals without the back and forth</b><span>Clients flip a post to Approved or ask for changes, with notes on the post itself.</span></div>
-  <div><b>Easy from day one</b><span>Every post shows one clear next step, so new team members never guess.</span></div>
-</section>
+<section class="who" aria-labelledby="whoT"><div class="wrap">
+  <h2 id="whoT">Built for the people who post for many brands</h2>
+  <p>Whether you run a whole agency or one busy social account, the planner fits how you already work.</p>
+  <div class="cards">
+    <article class="card"><span class="tag">Social media managers</span><h3>Keep every brand on schedule</h3><p class="pain">Captions, approvals and posting times live across chats, sheets and your head.</p>
+      <ul><li>Next free slot finds each brand's next posting time</li><li>A daily checklist shows what goes out today</li></ul></article>
+    <article class="card"><span class="tag">Agency account managers</span><h3>See every client at a glance</h3><p class="pain">Ten clients, ten spreadsheets, and nobody knows which posts the client has seen.</p>
+      <ul><li>One planner per agency, with a page for each client</li><li>Clients approve or ask for changes on the Review screen</li></ul></article>
+    <article class="card"><span class="tag">Freelancers and creators</span><h3>Run a few brands from one screen</h3><p class="pain">Your calendar lives in your head, and approvals arrive by message at odd hours.</p>
+      <ul><li>Each brand gets its own calendar and hashtags</li><li>A simple board takes an idea from draft to posted</li></ul></article>
+    <article class="card"><span class="tag">In-house brand teams</span><h3>Approvals without the back and forth</h3><p class="pain">Leadership wants to see what is live, and the team wants to know what is blocked.</p>
+      <ul><li>Team-only comments stay hidden from clients</li><li>The Status page logs each day's work with a clear owner</li></ul></article>
+  </div>
+</div></section>
 
 <style>
 .feat{padding:72px 0}
