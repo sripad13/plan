@@ -29,7 +29,23 @@ img{display:block;max-width:100%;height:auto}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.pri:hover{background:var(--accent-2)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* Motion layer: buttons step and press, linked cards lift, photos zoom inside their frame */
+.btn{transition:transform .15s ease,background-color .15s ease,border-color .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.card{transition:transform .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(10,26,47,.10)}
+.shot{overflow:hidden}
+.shot img{transition:transform .4s ease}
+.shot:hover img{transform:scale(1.02)}
+.links a{position:relative}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+.links a:hover::after{transform:scaleX(1)}
+/* Hero enters once on load */
+@keyframes heroIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero .hm,.hero h1,.hero p,.hero .cta,.hero .shot{animation:heroIn .6s ease both}
+.hero h1{animation-delay:.08s}.hero p{animation-delay:.16s}.hero .cta{animation-delay:.24s}.hero .shot{animation-delay:.32s}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
