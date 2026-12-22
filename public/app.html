@@ -336,6 +336,7 @@ body.authpage .tabs,body.authpage #crumb,body.authpage #head,body.authpage #attn
 .rvdone{color:var(--muted);font-size:13px;margin-top:12px}
 </style>
 <section id="vReview" hidden></section>
+<section id="vStatus" hidden></section>
 
 <style>
 .clist{display:grid;gap:12px;max-width:980px}
@@ -446,6 +447,23 @@ details.more>div{display:grid;gap:14px;margin-top:14px}
 .chip button:hover{color:var(--text);background:var(--border)}
 .sladd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
 .sladd select{width:auto;flex:none;padding-right:28px}
+.shead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.shead h1{margin:0;font-size:24px}
+.sdate{display:flex;align-items:center;gap:6px}
+.sdate .inp{width:auto}
+.sbox{padding:6px 14px;margin-bottom:12px}
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr) 160px 170px 36px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--border)}
+.srow:first-child{border-top:0}
+.srow .inp{min-width:0}
+.sst{height:36px;border-radius:9px;border:1px solid var(--border);padding:0 10px;font:inherit;font-size:13px;background:var(--hover);color:var(--text)}
+.sst.s-doing{background:#DBEAFE;color:#1E3A8A}
+.sst.s-client{background:#FEF3C7;color:#92400E}
+.sst.s-done{background:#DCFCE7;color:#166534}
+.sst.s-blocked{background:#FEE2E2;color:#991B1B}
+.sdel{width:32px;height:32px}
+.snone{color:var(--muted);padding:14px 0;margin:0}
+.sadd{padding:10px 0 4px}
+@media(max-width:760px){.srow{grid-template-columns:52px minmax(0,1fr) 32px}.spri{grid-row:span 2}.steam,.sst{grid-column:2}.sdel{grid-column:3;grid-row:1}}
 .days{display:flex;gap:4px;flex-wrap:wrap}
 .days button{width:42px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--panel);color:var(--text-2);font-size:12.5px}
 .days button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text)}
@@ -468,13 +486,13 @@ const SN=Object.fromEntries(ST.map(s=>[s.id,s]));
 /* Routing: real paths (/calendar, /monsoon-coffee-co/calendar) when the page has <base data-paths>, #links otherwise (inside Claude) */
 const PATHS=!!document.querySelector("base[data-paths]"),API=!!document.querySelector("base[data-api]");
 const AUTHV=["login","signup","invite","reset"];
-const VIEWS=["overview","calendar","board","review","clients"],CVIEWS=["overview","calendar","board","review"];
+const VIEWS=["overview","calendar","board","review","status","clients"],CVIEWS=["overview","calendar","board","review"];
 const RESERVED=new Set([...VIEWS,...AUTHV,"team","auth","logout","today","app","assets","fonts","index","404","static","api","settings"]);
 const NEXT={idea:["Start working","progress"],progress:["Send to client","review"],review:["Approve","approved"],approved:["Mark as posted","posted"]};
 const OLD={draft:"progress",design:"progress",scheduled:"approved",published:"posted"};
 const SWATCH=["#1F75FE","#0B8A5F","#B4572E","#4B3FD6","#0E7C99","#C2185B","#B76E00","#1F2937"];
 const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-const TABS=[{id:"overview",n:"Overview"},{id:"calendar",n:"Calendar"},{id:"board",n:"Board"},{id:"review",n:"Review"},{id:"clients",n:"Clients"}];
+const TABS=[{id:"overview",n:"Overview"},{id:"calendar",n:"Calendar"},{id:"board",n:"Board"},{id:"review",n:"Review"},{id:"status",n:"Status"},{id:"clients",n:"Clients"}];
 
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
@@ -501,7 +519,7 @@ const keyDate=s=>keyDates(+s.slice(0,4))[s]||"";
 
 /* ---------- state ---------- */
 let S={posts:[],clients:[]},mode="loading",db=null,assets=null,sample=null,user=null,myId="";
-let me=null,planners=[],PID="",syncAt=0,members={},RAW={posts:{},clients:{},routine:{},ticks:{}},CONFIG={google:false},routeToken="";
+let me=null,planners=[],PID="",syncAt=0,members={},RAW={posts:{},clients:{},routine:{},ticks:{},status:{}},CONFIG={google:false},routeToken="";
 let routeSlug="",F={q:"",client:""},view="overview",calMode="month",cursor=new Date(),selDay=TODAY,draft=null,dirty=false,hideSampleNote=false;
 const store={get(k,d){try{const v=localStorage.getItem("zp-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("zp-"+k,JSON.stringify(v))}catch(e){}}};
 calMode=store.get("calMode","month");
@@ -517,7 +535,7 @@ const toMark=p=>p.date&&p.date<TODAY&&p.status==="approved";
 function vis(){const q=F.q.toLowerCase();return S.posts.filter(p=>(!F.client||p.clientId===F.client)&&(!q||(p.title+" "+(p.caption||"")+" "+client(p.clientId).name+" "+(p.campaign||"")).toLowerCase().includes(q)))}
 
 /* ---------- saving ---------- */
-function saveLocal(){store.set("data",S)}
+function saveLocal(){store.set("data",S);store.set("status",STAT)}
 async function apiReq(method,path,data){const o={method,credentials:"same-origin",headers:{}};if(data!==undefined){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(data)}
  let r;try{r=await fetch("/api/"+path,o)}catch(e){throw new Error("You're offline. Check your connection and try again.")}let j={};try{j=await r.json()}catch(e){}
  if(r.status===401&&me&&!AUTHV.includes(view)){location.href="/login?next="+encodeURIComponent(location.pathname)}
@@ -557,7 +575,7 @@ function parseRoute(){let parts;if(PATHS)parts=location.pathname.split("/").filt
 function applySlug(){if(!routeSlug){F.client="";return}const c=bySlug(routeSlug);F.client=c?c.id:""}
 function route(){const r=parseRoute();view=r.v;routeSlug=r.slug;routeToken=r.token||"";render()}
 function setTitle(){const t=TABS.find(x=>x.id===view)?.n||{login:"Sign in",signup:"Create account",invite:"Invitation",reset:"New password",team:"Team and settings"}[view]||"",c=F.client?client(F.client).name:"";document.title=[t,c,"Stash Ideas"].filter(Boolean).join(" · ")}
-function notFound(){["vToday","vCal","vBoard","vReview","vClients"].forEach(i=>$(i).hidden=true);$("attn").hidden=true;
+function notFound(){["vToday","vCal","vBoard","vReview","vStatus","vClients"].forEach(i=>$(i).hidden=true);$("attn").hidden=true;
  if(mode==="loading"){$("head").innerHTML="<h1>Loading…</h1>";return}
  $("head").innerHTML=`<h1>No client at this address</h1>`;$("vClients").hidden=false;$("vClients").innerHTML=`<section class="card welcome"><p style="margin:0;color:var(--muted)">Nothing is saved at <b>${esc(SITE)}/${esc(routeSlug)}</b>. The client may have been renamed or deleted.</p><div><a class="btn pri" href="${href("clients","")}">See all clients</a></div></section>`}
 document.addEventListener("click",e=>{if(!PATHS||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest("a[href]");if(!a||a.target)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin||u.pathname==="/"||/^\/(auth|api)\//.test(u.pathname)||/\.[a-z0-9]+$/i.test(u.pathname))return;e.preventDefault();if(u.pathname+u.search!==location.pathname+location.search){history.pushState(null,"",u.pathname+u.search);route();scrollTo(0,0)}});
@@ -580,6 +598,7 @@ function renderHead(){let h="";
  else if(view==="team")h=`<h1>Team and settings</h1>`;
  else if(view==="overview")h=`<h1>Overview</h1><span style="color:var(--muted)">${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}</span><span class="sp"></span>${clientSelect()}`;
  else if(view==="review")h=`<h1>Client review</h1><span class="sp"></span>${clientSelect()}`;
+ else if(view==="status")h=`<h1>Daily status</h1>`;
  else h=`<h1>Clients</h1><span class="sp"></span><button class="btn pri" id="newClient" type="button">${ICON.plus}Add client</button>`;
  $("head").innerHTML=h;
  const on=(id,ev,fn)=>{const e=$(id);if(e)e[ev]=fn};
@@ -594,7 +613,7 @@ function renderHead(){let h="";
 function renderAttn(){const ps=vis(),rev=ps.filter(p=>p.status==="review").length,late=ps.filter(isLate).length,mark=ps.filter(toMark).length;
  const items=[];if(rev)items.push(["review",`${rev} waiting for client`,"var(--violet)"]);if(late)items.push(["late",`${late} overdue`,"var(--down)"]);if(mark)items.push(["mark",`${mark} to mark as posted`,"var(--accent)"]);
  const nx=ps.filter(p=>p.date>=TODAY&&p.status!=="posted").sort(sortP)[0];
- $("attn").hidden=view==="clients"||view==="overview"||!S.clients.length;
+ $("attn").hidden=view==="clients"||view==="overview"||view==="status"||!S.clients.length;
  $("attn").innerHTML=items.map(([k,t,c])=>`<button type="button" data-a="${k}"><i style="background:${c}"></i>${t}</button>`).join("")+(nx?`<span>${items.length?"· ":""}Next up: ${esc(nx.title)}, ${nx.date===TODAY?"today":fmtDay(nx.date)}${nx.time?" at "+fmtTime(nx.time):""}</span>`:items.length?"":"<span>Nothing planned yet.</span>");
  $("attn").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const k=b.dataset.a;if(k==="review")go("review");else{calMode="list";store.set("calMode","list");go("calendar")}})}
 function renderNote(){const n=$("note"),samples=S.posts.some(p=>p.sample)||S.clients.some(c=>c.sample);
@@ -659,6 +678,30 @@ function preview(p){const c=client(p.clientId),pl=p.platform,m=p.media||[],first
  return `<div class="pv">${head}<div class="pvc" style="padding-top:0">${cap?captionHtml(pl==="x"?cap.slice(0,280):cap.length>500?cap.slice(0,500)+"… see more":cap):emptyCap}</div>${first?`<div class="pvm" style="aspect-ratio:${pl==="x"?"16/9":"1.91/1"}">${mediaEl}${count}</div>`:""}<div class="pvbar"><span>Like</span><span>Comment</span><span>Share</span></div></div>`}
 
 /* ---------- review ---------- */
+/* Daily status: a dated log of what each team is doing, like the tracker sheet */
+const STAT_OPTS=[["todo","Not started"],["doing","In progress"],["client","Pending client"],["done","Done"],["blocked","Blocked"]];
+let STAT=[],statDate=null;
+const statDay=()=>statDate||TODAY;
+const statRows=d=>STAT.filter(x=>x.kind==="row"&&x.date===d).sort((a,b)=>(+a.priority||0)-(+b.priority||0)||String(a.created).localeCompare(String(b.created)));
+async function putStat(o){o.updated=new Date().toISOString();const i=STAT.findIndex(x=>x.id===o.id);if(i<0)STAT.push(o);else STAT[i]=o;renderStatus();return write("status",o)}
+async function dropStat(o){STAT=STAT.filter(x=>x.id!==o.id);renderStatus();await remove("status",o.id)}
+function shiftDay(n){statDate=iso(addDays(parse(statDay()),n));renderStatus()}
+function renderStatus(){const el=$("vStatus");if(!el)return;const d=statDay(),rows=statRows(d),note=STAT.find(x=>x.kind==="note"&&x.date===d)||{text:""};
+ const done=rows.filter(r=>r.status==="done").length;
+ el.innerHTML=`<div class="shead"><div><p class="sub">${esc(fmtDay(d))} · ${done} of ${rows.length} done</p></div>
+ <div class="sdate"><button class="ib" type="button" id="sPrev" aria-label="Previous day">‹</button><input class="inp" type="date" id="sDate" value="${d}" aria-label="Day"><button class="ib" type="button" id="sNext" aria-label="Next day">›</button>${d!==TODAY?'<button class="btn quiet sm" type="button" id="sToday">Today</button>':""}</div></div>
+ <section class="card sbox">${rows.map(r=>`<div class="srow" data-id="${esc(r.id)}"><input class="inp spri" type="number" min="1" value="${esc(r.priority||"")}" data-f="priority" aria-label="Priority"><input class="inp stask" value="${esc(r.task||"")}" placeholder="Task" data-f="task" aria-label="Task"><input class="inp steam" value="${esc(r.team||"")}" placeholder="Team" data-f="team" aria-label="Team"><select class="sst s-${esc(r.status)}" data-f="status" aria-label="Status">${STAT_OPTS.map(([v,n])=>`<option value="${v}"${r.status===v?" selected":""}>${n}</option>`).join("")}</select><button class="ib sdel" type="button" data-del aria-label="Remove row">×</button></div>`).join("")||`<p class="snone">Nothing logged for this day yet.</p>`}
+ <div class="sadd"><button class="btn" type="button" id="sAddRow">+ Add row</button></div></section>
+ <section class="card sbox"><label class="f"><span>Notes for the day</span><textarea id="sNote" rows="3" placeholder="Anything the team should know about this day">${esc(note.text||"")}</textarea></label></section>`;
+ $("sPrev").onclick=()=>shiftDay(-1);$("sNext").onclick=()=>shiftDay(1);
+ $("sDate").onchange=e=>{if(e.target.value){statDate=e.target.value;renderStatus()}};
+ if($("sToday"))$("sToday").onclick=()=>{statDate=null;renderStatus()};
+ $("sAddRow").onclick=()=>putStat({id:uid("s"),kind:"row",date:d,priority:rows.length?Math.max(...rows.map(r=>+r.priority||0))+1:1,task:"",team:"",status:"todo",created:new Date().toISOString()});
+ el.querySelectorAll(".srow").forEach(row=>{const o=STAT.find(x=>x.id===row.dataset.id);if(!o)return;
+  row.querySelectorAll("[data-f]").forEach(f=>f.onchange=()=>{const k=f.dataset.f;o[k]=k==="priority"?(+f.value||0):f.value;putStat(o)});
+  row.querySelector("[data-del]").onclick=()=>dropStat(o)});
+ $("sNote").onchange=e=>putStat({...note,id:"note:"+d,kind:"note",date:d,text:e.target.value});
+}
 function renderReview(){const el=$("vReview");const all=vis().filter(p=>p.status==="review"||(p.status==="approved"&&(!p.date||p.date>=TODAY))).sort((a,b)=>(a.status==="approved")-(b.status==="approved")||sortP(a,b));const ps=all.filter(p=>p.status==="review");
  el.innerHTML=`<div class="rv"><div class="card rvintro"><p>${ps.length?`${ps.length} post${ps.length>1?"s are":" is"} pending. Flip a post to <b>Approved</b>, or request changes with a note. Share this page with your client from the Share menu and ask them to open <b>Review</b>, or copy a summary to send on WhatsApp or email.`:"Nothing is waiting for approval. When a post is ready, open it and press <b>Send to client</b>."}</p>${ps.length?`<button class="btn" id="copySum" type="button">Copy summary to send</button>`:""}</div>
  ${all.map(p=>{const c=client(p.clientId),vis=p.comments.filter(x=>!x.internal),ok=p.status==="approved";return `<article class="card rvcard${ok?" ok":""}" data-id="${esc(p.id)}"><div>${preview(p)}</div><div><div class="rvtop"><div><h3>${esc(p.title)}</h3><div class="rvmeta">${esc(c.name)} · ${PLAT[p.platform]?.n||""} ${esc(p.format||"")} · ${p.date?fmtDay(p.date):"No date yet"}${p.time?" at "+fmtTime(p.time):""}</div></div>
@@ -896,12 +939,12 @@ function editRoutine(){const items=JSON.parse(JSON.stringify(R.slice().sort((a,b
 async function loadMe(){try{const j=await apiReq("GET","me");me=j.user;planners=j.planners;myId=me.id;return true}catch(e){me=null;return false}}
 async function loadMembers(){try{const j=await apiReq("GET",`planners/${PID}/members`);members={};j.members.forEach(m=>members[m.id]=m)}catch(e){}}
 function applyDocs(docs){for(const d of docs){if(!RAW[d.c])continue;if(d.deleted)delete RAW[d.c][d.id];else RAW[d.c][d.id]=d.data}
- setData(Object.values(RAW.posts),Object.values(RAW.clients));R=Object.values(RAW.routine);T={};Object.values(RAW.ticks).forEach(x=>{if(x.date===TODAY)T[x.key]={by:x.by,at:x.at}});routineLoaded=true}
+ setData(Object.values(RAW.posts),Object.values(RAW.clients));R=Object.values(RAW.routine);STAT=Object.values(RAW.status);T={};Object.values(RAW.ticks).forEach(x=>{if(x.date===TODAY)T[x.key]={by:x.by,at:x.at}});routineLoaded=true}
 let syncing=false;
-async function sync(full){if(!PID||syncing)return;syncing=true;try{const j=await apiReq("GET",`planners/${PID}/sync?since=${full?0:syncAt}`);if(full)RAW={posts:{},clients:{},routine:{},ticks:{}};syncAt=j.now;
+async function sync(full){if(!PID||syncing)return;syncing=true;try{const j=await apiReq("GET",`planners/${PID}/sync?since=${full?0:syncAt}`);if(full)RAW={posts:{},clients:{},routine:{},ticks:{},status:{}};syncAt=j.now;
  if(full||j.docs.length){applyDocs(j.docs);if(!full)softRender()}}catch(e){}finally{syncing=false}}
 function softRender(){const a=document.activeElement;if(!$("modal").hidden||(a&&/^(TEXTAREA|SELECT)$/.test(a.tagName))||(a&&a.tagName==="INPUT"&&a.id!=="q"))return;render()}
-async function openPlanner(id){PID=id||"";store.set("planner",PID);syncAt=0;RAW={posts:{},clients:{},routine:{},ticks:{}};S={posts:[],clients:[]};R=[];T={};members={};
+async function openPlanner(id){PID=id||"";store.set("planner",PID);syncAt=0;RAW={posts:{},clients:{},routine:{},ticks:{},status:{}};S={posts:[],clients:[]};R=[];T={};members={};STAT=[];
  if(PID){mode="loading";render();await Promise.all([loadMembers(),sync(true)])}mode="server";render()}
 async function bootServer(){try{CONFIG=await apiReq("GET","config")}catch(e){}
  const r=parseRoute();const signedIn=await loadMe();
@@ -977,11 +1020,11 @@ async function renderTeam(){const el=$("vTeam"),pl=planners.find(x=>x.id===PID),
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast("Select the link and copy it")}}
 
 /* ---------- render ---------- */
-function renderBody(){const auth=API&&AUTHV.includes(view);document.body.classList.toggle("authpage",auth);$("vAuth").hidden=!auth;$("vTeam").hidden=view!=="team";if(auth){["vToday","vCal","vBoard","vReview","vClients"].forEach(i=>$(i).hidden=true);renderAuth();return}
- if(API&&mode==="server"&&!PID){["vToday","vCal","vBoard","vReview"].forEach(i=>$(i).hidden=true);$("vClients").hidden=false;$("attn").hidden=true;noPlanner();return}
- if(view==="team"){["vToday","vCal","vBoard","vReview","vClients"].forEach(i=>$(i).hidden=true);$("attn").hidden=true;renderTeam();return}
- if(routeSlug&&!F.client){notFound();return}$("vToday").hidden=view!=="overview";$("vCal").hidden=view!=="calendar";$("vBoard").hidden=view!=="board";$("vReview").hidden=view!=="review";$("vClients").hidden=view!=="clients";
- if(view==="overview")renderToday();else if(view==="calendar")renderCal();else if(view==="board")renderBoard();else if(view==="review")renderReview();else renderClients();renderAttn()}
+function renderBody(){const auth=API&&AUTHV.includes(view);document.body.classList.toggle("authpage",auth);$("vAuth").hidden=!auth;$("vTeam").hidden=view!=="team";if(auth){["vToday","vCal","vBoard","vReview","vStatus","vClients"].forEach(i=>$(i).hidden=true);renderAuth();return}
+ if(API&&mode==="server"&&!PID){["vToday","vCal","vBoard","vReview","vStatus"].forEach(i=>$(i).hidden=true);$("vClients").hidden=false;$("attn").hidden=true;noPlanner();return}
+ if(view==="team"){["vToday","vCal","vBoard","vReview","vStatus","vClients"].forEach(i=>$(i).hidden=true);$("attn").hidden=true;renderTeam();return}
+ if(routeSlug&&!F.client){notFound();return}$("vToday").hidden=view!=="overview";$("vCal").hidden=view!=="calendar";$("vBoard").hidden=view!=="board";$("vReview").hidden=view!=="review";$("vStatus").hidden=view!=="status";$("vClients").hidden=view!=="clients";
+ if(view==="overview")renderToday();else if(view==="calendar")renderCal();else if(view==="board")renderBoard();else if(view==="review")renderReview();else if(view==="status")renderStatus();else renderClients();renderAttn()}
 function render(){applySlug();renderCrumb();setTitle();renderAcct();const a=document.activeElement?.id;renderTabs();renderHead();renderNote();renderBody();if(a==="q"){const q=$("q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}
 addEventListener("hashchange",()=>{if(!PATHS)route()});
 addEventListener("claude:export",e=>e.detail.setRows("main",vis().sort(sortP).map(p=>({Date:p.date,Time:p.time,Client:client(p.clientId).name,Platform:PLAT[p.platform]?.n,Format:p.format,Stage:SN[p.status].n,Post:p.title,Caption:p.caption,Campaign:p.campaign||"",Owner:p.owner||""}))));
@@ -989,7 +1032,7 @@ addEventListener("claude:export",e=>e.detail.setRows("main",vis().sort(sortP).ma
 /* ---------- boot ---------- */
 function setData(posts,clients){S={posts:posts.map(normPost),clients:[]};clients.map(normClient).forEach(c=>{c.slug=c.slug&&!S.clients.some(x=>x.slug===c.slug)?c.slug:uniqueSlug(c.name,c.id);S.clients.push(c)})}
 async function loadLocal(){let d=store.get("data",null);if(!d){try{d=await (await fetch("sample.json")).json()}catch(e){d={posts:[],clients:[]}}}
- if(mode!=="shared"){setData(d.posts||[],d.clients||[]);R=store.get("routine",null)||DEF_ROUTINE.map(([text,days],i)=>({id:"d"+i,text,days,order:i}));T=store.get("ticks-"+TODAY,{});routineLoaded=true;mode="local";render()}}
+ if(mode!=="shared"){setData(d.posts||[],d.clients||[]);R=store.get("routine",null)||DEF_ROUTINE.map(([text,days],i)=>({id:"d"+i,text,days,order:i}));T=store.get("ticks-"+TODAY,{});STAT=store.get("status",[]);routineLoaded=true;mode="local";render()}}
 if(API)bootServer();else{route();loadLocal();startClaude()}
 function startClaude(){(async()=>{try{db=await window.claude?.use?.("db")}catch(e){db=null}if(!db)return;
  const got={};const live={posts:[],clients:[]};
