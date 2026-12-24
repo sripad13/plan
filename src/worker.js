@@ -4,7 +4,7 @@
 const DAY = 86400000;
 const SESSION_DAYS = 30;
 const COOKIE = "__Host-sid";
-const COLLECTIONS = new Set(["posts", "clients", "routine", "ticks", "status"]);
+const COLLECTIONS = new Set(["posts", "clients", "routine", "ticks", "status", "work"]);
 const APP_ROUTE = /^\/(?!api\/|auth\/)[^.]*$/; // any extensionless path that isn't API or auth
 const MAX_DOC = 128 * 1024;
 
