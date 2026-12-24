@@ -337,6 +337,27 @@ body.authpage .tabs,body.authpage #crumb,body.authpage #head,body.authpage #attn
 </style>
 <section id="vReview" hidden></section>
 <section id="vStatus" hidden></section>
+<style>
+.wk{display:grid;gap:16px}
+.wtimer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px}
+.wtimer .inp{flex:1 1 200px}.wtimer .sel{flex:0 1 190px;min-width:0}
+.wclock{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.wcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.wcol h2{font-size:14px;margin:0 0 10px;display:flex;gap:8px}.wcol h2 small{color:var(--faint);font-weight:400}
+.wtask{display:block;padding:12px 14px;margin-bottom:10px}
+.wtask>button{display:block;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}
+.wtask b{font-weight:600;display:block;line-height:1.35;overflow-wrap:anywhere}.wtask small,.wrow small{color:var(--muted);font-size:13px}.wtask .late{color:var(--down)}
+.wtask .sel{width:100%;margin-top:10px}
+.wstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.wstats>div{padding:16px 18px}.wstats span{color:var(--muted);font-size:13px}.wstats b{display:block;font-size:26px;font-weight:600;line-height:1.3}
+.wbox{padding:6px 18px}.wrow{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--border);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.wrow:first-child{border-top:0}
+.wrow>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.wrow>b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wnotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.wnotes .wtask{margin:0}.wnotes p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.wempty{padding:28px 18px;color:var(--muted);text-align:center}.wbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:980px){.wcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.wcols{grid-template-columns:minmax(0,1fr)}.wtimer .sel,.wtimer .btn{flex:1 1 100%}.wstats{gap:8px}.wstats>div{padding:12px}.wstats b{font-size:20px}}
+@media(max-width:760px){.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs a{flex:1 0 auto;padding:0 9px}.head:has([data-w]) .seg{flex:1 1 100%}.head:has([data-w]) .seg button{flex:1}.head:has([data-w]) .fsel{flex:1 1 140px}.head:has([data-w]) .sp{display:none}}
+</style>
+<section id="vWork" hidden></section>
 
 <style>
 .clist{display:grid;gap:12px;max-width:980px}
@@ -486,13 +507,13 @@ const SN=Object.fromEntries(ST.map(s=>[s.id,s]));
 /* Routing: real paths (/calendar, /monsoon-coffee-co/calendar) when the page has <base data-paths>, #links otherwise (inside Claude) */
 const PATHS=!!document.querySelector("base[data-paths]"),API=!!document.querySelector("base[data-api]");
 const AUTHV=["login","signup","invite","reset"];
-const VIEWS=["overview","calendar","board","review","status","clients"],CVIEWS=["overview","calendar","board","review"];
+const VIEWS=["overview","calendar","board","review","status","work","clients"],CVIEWS=["overview","calendar","board","review","work"];
 const RESERVED=new Set([...VIEWS,...AUTHV,"team","auth","logout","today","app","assets","fonts","index","404","static","api","settings"]);
 const NEXT={idea:["Start working","progress"],progress:["Send to client","review"],review:["Approve","approved"],approved:["Mark as posted","posted"]};
 const OLD={draft:"progress",design:"progress",scheduled:"approved",published:"posted"};
 const SWATCH=["#1F75FE","#0B8A5F","#B4572E","#84CC16","#FFFFFF","#C2185B","#FACC15","#1F2937"];
 const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-const TABS=[{id:"overview",n:"Overview"},{id:"calendar",n:"Calendar"},{id:"board",n:"Board"},{id:"review",n:"Review"},{id:"status",n:"Status"},{id:"clients",n:"Clients"}];
+const TABS=[{id:"overview",n:"Overview"},{id:"calendar",n:"Calendar"},{id:"board",n:"Board"},{id:"review",n:"Review"},{id:"status",n:"Status"},{id:"work",n:"Work"},{id:"clients",n:"Clients"}];
 
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
@@ -519,7 +540,7 @@ const keyDate=s=>keyDates(+s.slice(0,4))[s]||"";
 
 /* ---------- state ---------- */
 let S={posts:[],clients:[]},mode="loading",db=null,assets=null,sample=null,user=null,myId="";
-let me=null,planners=[],PID="",syncAt=0,members={},RAW={posts:{},clients:{},routine:{},ticks:{},status:{}},CONFIG={google:false},routeToken="";
+let me=null,planners=[],PID="",syncAt=0,members={},RAW={posts:{},clients:{},routine:{},ticks:{},status:{},work:{}},CONFIG={google:false},routeToken="";
 let routeSlug="",F={q:"",client:""},view="overview",calMode="month",cursor=new Date(),selDay=TODAY,draft=null,dirty=false,hideSampleNote=false;
 const store={get(k,d){try{const v=localStorage.getItem("zp-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("zp-"+k,JSON.stringify(v))}catch(e){}}};
 calMode=store.get("calMode","month");
@@ -535,7 +556,7 @@ const toMark=p=>p.date&&p.date<TODAY&&p.status==="approved";
 function vis(){const q=F.q.toLowerCase();return S.posts.filter(p=>(!F.client||p.clientId===F.client)&&(!q||(p.title+" "+(p.caption||"")+" "+client(p.clientId).name+" "+(p.campaign||"")).toLowerCase().includes(q)))}
 
 /* ---------- saving ---------- */
-function saveLocal(){store.set("data",S);store.set("status",STAT)}
+function saveLocal(){store.set("data",S);store.set("status",STAT);store.set("work",WK)}
 async function apiReq(method,path,data){const o={method,credentials:"same-origin",headers:{}};if(data!==undefined){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(data)}
  let r;try{r=await fetch("/api/"+path,o)}catch(e){throw new Error("You're offline. Check your connection and try again.")}let j={};try{j=await r.json()}catch(e){}
  if(r.status===401&&me&&!AUTHV.includes(view)){location.href="/login?next="+encodeURIComponent(location.pathname)}
@@ -575,7 +596,7 @@ function parseRoute(){let parts;if(PATHS)parts=location.pathname.split("/").filt
 function applySlug(){if(!routeSlug){F.client="";return}const c=bySlug(routeSlug);F.client=c?c.id:""}
 function route(){const r=parseRoute();view=r.v;routeSlug=r.slug;routeToken=r.token||"";render()}
 function setTitle(){const t=TABS.find(x=>x.id===view)?.n||{login:"Sign in",signup:"Create account",invite:"Invitation",reset:"New password",team:"Team and settings"}[view]||"",c=F.client?client(F.client).name:"";document.title=[t,c,"Stash Ideas"].filter(Boolean).join(" · ")}
-function notFound(){["vToday","vCal","vBoard","vReview","vStatus","vClients"].forEach(i=>$(i).hidden=true);$("attn").hidden=true;
+function notFound(){["vToday","vCal","vBoard","vReview","vStatus","vWork","vClients"].forEach(i=>$(i).hidden=true);$("attn").hidden=true;
  if(mode==="loading"){$("head").innerHTML="<h1>Loading…</h1>";return}
  $("head").innerHTML=`<h1>No client at this address</h1>`;$("vClients").hidden=false;$("vClients").innerHTML=`<section class="card welcome"><p style="margin:0;color:var(--muted)">Nothing is saved at <b>${esc(SITE)}/${esc(routeSlug)}</b>. The client may have been renamed or deleted.</p><div><a class="btn pri" href="${href("clients","")}">See all clients</a></div></section>`}
 document.addEventListener("click",e=>{if(!PATHS||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest("a[href]");if(!a||a.target)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin||u.pathname==="/"||/^\/(auth|api)\//.test(u.pathname)||/\.[a-z0-9]+$/i.test(u.pathname))return;e.preventDefault();if(u.pathname+u.search!==location.pathname+location.search){history.pushState(null,"",u.pathname+u.search);route();scrollTo(0,0)}});
@@ -589,7 +610,7 @@ $("themeSwitch").onchange=e=>setTheme(e.target.checked?"light":"dark");
 
 /* ---------- chrome ---------- */
 function renderTabs(){const rev=S.posts.filter(p=>p.status==="review"&&(!F.client||p.clientId===F.client)).length;
- $("tabs").innerHTML=TABS.map(t=>`<a href="${href(t.id,t.id==="clients"?"":curSlug())}" class="${view===t.id?"on":""}"${view===t.id?' aria-current="page"':""}>${t.n}${t.id==="review"&&rev?`<em>${rev}</em>`:""}</a>`).join("")}
+ $("tabs").innerHTML=TABS.map(t=>`<a href="${href(t.id,t.id==="clients"?"":curSlug())}" class="${view===t.id?"on":""}"${view===t.id?' aria-current="page"':""}>${t.n}${t.id==="review"&&rev?`<em>${rev}</em>`:""}</a>`).join("");const nav=$("tabs"),cur=nav.querySelector(".on");if(cur&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=cur.offsetLeft-(nav.clientWidth-cur.offsetWidth)/2}
 function clientSelect(){return `<select class="sel fsel" id="fClient" aria-label="Client"><option value="">All clients</option>${S.clients.map(c=>`<option value="${esc(c.id)}"${c.id===F.client?" selected":""}>${esc(c.name)}</option>`).join("")}</select>`}
 function renderHead(){let h="";
  if(view==="calendar"){let label;if(calMode==="week"){const s=monday(cursor),e=addDays(s,6);label=`${s.getDate()} ${s.toLocaleDateString("en-IN",{month:"short"})} – ${e.getDate()} ${e.toLocaleDateString("en-IN",{month:"short"})}`}else if(calMode==="list")label="Upcoming";else label=cursor.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
@@ -599,6 +620,7 @@ function renderHead(){let h="";
  else if(view==="overview")h=`<h1>Overview</h1><span style="color:var(--muted)">${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}</span><span class="sp"></span>${clientSelect()}`;
  else if(view==="review")h=`<h1>Client review</h1><span class="sp"></span>${clientSelect()}`;
  else if(view==="status")h=`<h1>Daily status</h1>`;
+ else if(view==="work")h=`<h1>Work</h1><span class="sp"></span><div class="seg" role="group" aria-label="Work section">${WTABS.map(([k,n])=>`<button type="button" data-w="${k}" aria-pressed="${wTab===k}" class="${wTab===k?"on":""}">${n}</button>`).join("")}</div>${clientSelect()}<button class="btn pri" id="wNew" type="button">${ICON.plus}${WNEW[wTab]}</button>`;
  else h=`<h1>Clients</h1><span class="sp"></span><button class="btn pri" id="newClient" type="button">${ICON.plus}Add client</button>`;
  $("head").innerHTML=h;
  const on=(id,ev,fn)=>{const e=$(id);if(e)e[ev]=fn};
@@ -609,6 +631,8 @@ function renderHead(){let h="";
  on("q","oninput",e=>{F.q=e.target.value;renderBody()});
  on("newBtn","onclick",()=>openPost(null,{date:view==="calendar"&&calMode!=="list"?selDay:""}));
  on("newClient","onclick",()=>openClient(null));
+ on("wNew","onclick",()=>editWork(WKIND[wTab]));
+ $("head").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{wTab=b.dataset.w;store.set("wTab",wTab);render()});
  $("head").querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{calMode=b.dataset.m;store.set("calMode",calMode);cursor=parse(selDay);render()})}
 function renderAttn(){const ps=vis(),rev=ps.filter(p=>p.status==="review").length,late=ps.filter(isLate).length,mark=ps.filter(toMark).length;
  const items=[];if(rev)items.push(["review",`${rev} waiting for client`,"var(--violet)"]);if(late)items.push(["late",`${late} overdue`,"var(--down)"]);if(mark)items.push(["mark",`${mark} to mark as posted`,"var(--accent)"]);
@@ -871,6 +895,83 @@ let tt;function toast(msg,undo){const t=$("toast");t.innerHTML=`<span>${esc(msg)
  if(undo)$("undo").onclick=()=>{t.hidden=true;undo()}}
 
 
+
+/* ---------- work: tasks, time, projects, notes ----------
+   Every record is one document in the "work" collection, told apart by its kind. */
+const WTABS=[["tasks","Tasks"],["time","Time"],["projects","Projects"],["notes","Notes"]],WKIND={tasks:"task",time:"time",projects:"project",notes:"note"},WNEW={tasks:"New task",time:"Add time",projects:"New project",notes:"New note"};
+const WST=[["todo","To do"],["doing","In progress"],["review","In review"],["done","Done"]],WPS=[["active","Active"],["on_hold","On hold"],["done","Done"],["archived","Archived"]];
+let WK=[],wTab=store.get("wTab","tasks"),wDays=30;if(!WKIND[wTab])wTab="tasks";
+const wGet=id=>WK.find(x=>x.id===id),wOf=(k,all)=>WK.filter(x=>x.kind===k&&(all||!F.client||x.clientId===F.client));
+const wMine=()=>WK.find(x=>x.kind==="time"&&x.start&&!x.end&&(x.by||"")===(myId||""));
+const hm=m=>`${Math.floor(m/60)}h ${pad(Math.round(m%60))}m`,wWho=x=>members[x.by]?.name||x.who||"";
+const wMins=x=>x.end||!x.start?+x.mins||0:Math.max(0,(Date.now()-Date.parse(x.start))/60000);
+const wOpt=(list,v,none)=>(none!=null?`<option value="">${none}</option>`:"")+list.map(([k,n])=>`<option value="${esc(k)}"${k===v?" selected":""}>${esc(n)}</option>`).join("");
+const wClients=()=>S.clients.map(c=>[c.id,c.name]),wProjects=cid=>wOf("project",true).filter(p=>p.clientId===cid&&p.status!=="archived").map(p=>[p.id,p.name]);
+async function putWork(o,quiet){o.updated=new Date().toISOString();const i=WK.findIndex(x=>x.id===o.id);if(i<0)WK.push(o);else WK[i]=o;if(!quiet)render();return write("work",o)}
+async function dropWork(o){WK=WK.filter(x=>x.id!==o.id);render();await remove("work",o.id);toast("Deleted",()=>putWork(o))}
+function setTask(t,status){putWork({...t,status,doneAt:status==="done"?t.doneAt||new Date().toISOString():""})}
+async function stopTimer(){const t=wMine();if(!t)return;const end=new Date().toISOString();await putWork({...t,end,mins:Math.max(1,Math.round((Date.now()-Date.parse(t.start))/60000))})}
+async function startTimer(cid,pid,note){if(wMine())await stopTimer();await putWork({id:uid("w"),kind:"time",clientId:cid,projectId:pid||"",note,by:myId||"",date:TODAY,start:new Date().toISOString(),end:"",mins:0,billable:true})}
+function editWork(kind,id){const ex=id?wGet(id):null,o=ex?{...ex}:{id:uid("w"),kind,clientId:F.client||"",by:myId||"",created:new Date().toISOString()},m=$("modal");
+ const name={task:"task",time:"time entry",project:"project",note:"note"}[kind];
+ const inp=(k,l,a="")=>`<label class="f"><span>${l}</span><input class="inp" id="w_${k}" value="${esc(o[k]??"")}" ${a}></label>`,area=(k,l,n)=>`<label class="f"><span>${l}</span><textarea id="w_${k}" rows="${n}" maxlength="20000">${esc(o[k]||"")}</textarea></label>`,sel=(k,l,h)=>`<label class="f"><span>${l}</span><select class="sel" id="w_${k}">${h}</select></label>`,chk=(k,l,d)=>`<label class="wbar"><input type="checkbox" id="w_${k}"${(o[k]??d)?" checked":""}> ${l}</label>`;
+ const cl=sel("clientId","Client",wOpt(wClients(),o.clientId,"Choose a client")),pr=()=>wOpt(wProjects($("w_clientId")?.value??o.clientId),o.projectId||"","No project");
+ const F2={task:()=>inp("title","Task",'maxlength="200" placeholder="What needs doing"')+`<div class="two">${cl}${sel("projectId","Project",pr())}</div><div class="two">${inp("due","Due date",'type="date"')}${inp("owner","Who’s doing it",'maxlength="80" placeholder="Name"')}</div>`+sel("status","Status",wOpt(WST,o.status||"todo"))+area("details","Details",4),
+  time:()=>`<div class="two">${cl}${sel("projectId","Project",pr())}</div><div class="two"><label class="f"><span>Date</span><input class="inp" type="date" id="w_date" value="${esc(o.date||TODAY)}"></label>${inp("mins","Minutes",'type="number" min="1" max="1440"')}</div>`+inp("note","What was done",'maxlength="500"')+chk("billable","Billable",true),
+  project:()=>inp("name","Project name",'maxlength="120"')+cl+`<div class="two">${sel("status","Status",wOpt(WPS,o.status||"active"))}${inp("rate","Rate per hour",'type="number" min="0" step="any" placeholder="Optional"')}</div>`,
+  note:()=>inp("title","Title",'maxlength="200"')+cl+area("body","Note",9)+chk("pinned","Pin to the top",false)}[kind];
+ m.hidden=false;m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="wT"><h2 id="wT">${ex?"Edit":"New"} ${name}</h2>${F2()}<span class="warn" id="wErr" role="alert"></span><div class="wbar">${ex?`<button class="btn quiet bad" type="button" id="wDel">Delete</button>`:""}<span class="sp"></span><button class="btn" type="button" id="wNo">Cancel</button><button class="btn pri" type="button" id="wYes">Save</button></div></div>`;
+ m.querySelector("input,select")?.focus();$("wNo").onclick=closeModal;if($("wDel"))$("wDel").onclick=()=>{closeModal();dropWork(ex)};
+ if($("w_projectId"))$("w_clientId").onchange=()=>{$("w_projectId").innerHTML=pr()};
+ $("wYes").onclick=()=>{const e=t=>{$("wErr").textContent=t};m.querySelectorAll("[id^=w_]").forEach(x=>{o[x.id.slice(2)]=x.type==="checkbox"?x.checked:x.value.trim()});
+  if(!o.clientId)return e("Choose a client.");if((kind==="task"||kind==="note")&&!o.title)return e("Add a title.");if(kind==="project"&&!o.name)return e("Give the project a name.");
+  if(kind==="project"&&o.rate!==""&&!(+o.rate>=0))return e("Enter the rate as a number.");
+  if(kind==="time"){o.mins=Math.round(+o.mins);if(!(o.mins>=1&&o.mins<=1440))return e("Enter between 1 and 1,440 minutes.");if(!o.date)return e("Choose a date.");if(!o.end)o.end=new Date().toISOString()}
+  if(kind==="task")o.doneAt=o.status==="done"?o.doneAt||new Date().toISOString():"";closeModal();putWork(o)}}
+function timerHtml(){const t=wMine();if(t)return `<section class="card wtimer"><span class="wclock" id="wClock">${hm(wMins(t))}</span><span style="flex:1;min-width:0">${esc(client(t.clientId).name)}${t.note?`<br><small style="color:var(--muted)">${esc(t.note)}</small>`:""}</span><button class="btn pri" type="button" id="wStop">Stop timer</button></section>`;
+ return `<section class="card wtimer"><select class="sel" id="tCl" aria-label="Client">${wOpt(wClients(),F.client,"Choose a client")}</select><select class="sel" id="tPr" aria-label="Project">${wOpt(wProjects(F.client),"","No project")}</select><input class="inp" id="tNo" maxlength="500" placeholder="What are you working on?" aria-label="What are you working on?"><button class="btn pri" type="button" id="wStart">Start timer</button></section>`}
+const wPr=id=>wGet(id)?.name||"";
+const WV={
+ tasks(){const ts=wOf("task").sort((a,b)=>(a.due||"9").localeCompare(b.due||"9")||String(a.created).localeCompare(String(b.created)));
+  return ts.length?`<div class="wcols">${WST.map(([k,n])=>{const l=ts.filter(t=>(t.status||"todo")===k),show=k==="done"?l.sort((a,b)=>String(b.doneAt).localeCompare(String(a.doneAt))).slice(0,20):l;return `<div class="wcol"><h2>${n} <small>${l.length}</small></h2>${show.map(t=>`<div class="card wtask"><button type="button" data-e="${esc(t.id)}"><b>${esc(t.title)}</b><small>${esc([client(t.clientId).name,wPr(t.projectId),t.owner].filter(Boolean).join(", "))}</small>${t.due?`<br><small class="${t.due<TODAY&&k!=="done"?"late":""}">Due ${fmtDay(t.due)}</small>`:""}</button><select class="sel" data-st="${esc(t.id)}" aria-label="Status of ${esc(t.title)}">${wOpt(WST,k)}</select></div>`).join("")||`<p style="color:var(--faint);margin:0;font-size:13px">Nothing here</p>`}</div>`}).join("")}</div>`:`<div class="card wempty">No tasks yet. Choose New task to add the first one.</div>`},
+ time(){const from=iso(addDays(new Date(),1-wDays)),es=wOf("time").filter(x=>x.date>=from).sort((a,b)=>(b.date+(b.start||"")).localeCompare(a.date+(a.start||""))),tot=es.reduce((n,x)=>n+wMins(x),0),bill=es.filter(x=>x.billable!==false),val=bill.reduce((n,x)=>n+wMins(x)/60*(+wGet(x.projectId)?.rate||0),0);
+  return `<div class="wbar"><div class="seg" role="group" aria-label="Period">${[7,30,90].map(d=>`<button type="button" data-d="${d}" class="${wDays===d?"on":""}" aria-pressed="${wDays===d}">${d} days</button>`).join("")}</div><span class="sp"></span>${es.length?`<button class="btn sm" type="button" id="wCsv">Copy as CSV</button>`:""}</div>
+  <div class="wstats"><div class="card"><span>Tracked</span><b>${hm(tot)}</b></div><div class="card"><span>Billable</span><b>${hm(bill.reduce((n,x)=>n+wMins(x),0))}</b></div><div class="card"><span>Billable value</span><b>${Math.round(val).toLocaleString("en-IN")}</b></div></div>
+  ${es.length?`<div class="card wbox">${es.slice(0,300).map(x=>`<button type="button" class="wrow" ${x.end?`data-e="${esc(x.id)}"`:"disabled"}><span>${esc(x.note||wPr(x.projectId)||"Work")}<br><small>${esc([fmtDay(x.date),client(x.clientId).name,x.note?wPr(x.projectId):"",wWho(x)].filter(Boolean).join(", "))}</small></span><b>${x.end?hm(wMins(x)):"Running"}</b></button>`).join("")}</div>`:`<div class="card wempty">No time tracked in the last ${wDays} days.</div>`}`},
+ projects(){const ps=wOf("project").sort((a,b)=>(a.status==="archived")-(b.status==="archived")||a.name.localeCompare(b.name));
+  return (ps.length?`<div class="card wbox">${ps.map(p=>{const open=wOf("task",true).filter(t=>t.projectId===p.id&&t.status!=="done").length,m=wOf("time",true).filter(t=>t.projectId===p.id).reduce((n,x)=>n+wMins(x),0);return `<button type="button" class="wrow" data-e="${esc(p.id)}"><span>${esc(p.name)}<br><small>${esc([client(p.clientId).name,Object.fromEntries(WPS)[p.status]||"Active",`${open} open task${open===1?"":"s"}`].join(", "))}</small></span><b>${hm(m)}</b></button>`}).join("")}</div>`:`<div class="card wempty">No projects yet. Use them to group tasks and set an hourly rate.</div>`)+`<div class="wbar"><button class="btn sm quiet" type="button" id="wImp">Import from Zociowl Report</button><input type="file" id="wFile" accept=".json,application/json" hidden></div>`},
+ notes(){const ns=wOf("note").sort((a,b)=>(!!b.pinned)-(!!a.pinned)||String(b.updated).localeCompare(String(a.updated)));
+  return ns.length?`<div class="wnotes">${ns.map(n=>`<div class="card wtask"><button type="button" data-e="${esc(n.id)}"><b>${esc(n.title)}</b><small>${n.pinned?"Pinned, ":""}${esc(client(n.clientId).name)}</small><p>${esc(n.body||"")}</p></button></div>`).join("")}</div>`:`<div class="card wempty">No notes yet. Only your team can see them.</div>`}};
+function renderWork(){const el=$("vWork");if(!S.clients.length&&!WK.length){el.innerHTML=welcome()+(API?`<div class="wbar" style="justify-content:center;margin-top:14px"><button class="btn sm quiet" type="button" id="wImp">Import from Zociowl Report</button><input type="file" id="wFile" accept=".json,application/json" hidden></div>`:"");if($("wAdd"))$("wAdd").onclick=()=>openClient(null);bindImport();return}
+ const keep=["tCl","tPr","tNo"].map(i=>$(i)?.value);el.innerHTML=`<div class="wk">${timerHtml()}${WV[wTab]()}</div>`;
+ if($("tCl")){if(keep[0]){$("tCl").value=keep[0];$("tPr").innerHTML=wOpt(wProjects($("tCl").value),keep[1]||"","No project")}$("tNo").value=keep[2]||"";
+  $("tCl").onchange=()=>{$("tPr").innerHTML=wOpt(wProjects($("tCl").value),"","No project")};
+  $("wStart").onclick=()=>{const c=$("tCl").value;if(!c){toast("Choose a client first");$("tCl").focus();return}const a=[c,$("tPr").value,$("tNo").value.trim()];$("tNo").value="";startTimer(...a)}}
+ if($("wStop"))$("wStop").onclick=stopTimer;
+ el.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{const x=wGet(b.dataset.e);if(x)editWork(x.kind,x.id)});
+ el.querySelectorAll("[data-st]").forEach(s=>s.onchange=()=>{const t=wGet(s.dataset.st),v=s.value;s.blur();if(t)setTask(t,v)});
+ el.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{wDays=+b.dataset.d;renderWork()});
+ if($("wCsv"))$("wCsv").onclick=()=>{const q=v=>{v=String(v??"");if(/^[=+\-@\t\r]/.test(v))v="'"+v;return `"${v.replace(/"/g,'""')}"`},from=iso(addDays(new Date(),1-wDays));copyBox("Time log",[["Date","Client","Project","What","Person","Minutes","Billable"],...wOf("time").filter(x=>x.date>=from&&x.end).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,client(x.clientId).name,wPr(x.projectId),x.note,wWho(x),x.mins,x.billable===false?"No":"Yes"])].map(l=>l.map(q).join(",")).join("\n"))};
+ bindImport()}
+setInterval(()=>{const e=$("wClock"),t=wMine();if(e&&t)e.textContent=hm(wMins(t))},5000);
+/* Import the file from Zociowl Report. Records keep their ids, so importing the same file twice never makes copies. */
+function bindImport(){const b=$("wImp"),f=$("wFile");if(!b)return;b.onclick=()=>f.click();f.onchange=async()=>{const file=f.files[0];f.value="";if(!file)return;let d;try{d=JSON.parse(await file.text())}catch(e){d=null}
+ if(d?.format!=="zociowl-work-1"){toast("That isn’t a Work file from Zociowl Report.");return}
+ const a=k=>Array.isArray(d[k])?d[k]:[],have=new Set(WK.map(x=>x.id)),n=["projects","tasks","time","notes"].reduce((t,k)=>t+a(k).filter(x=>!have.has(x.id)).length,0);
+ if(!n){toast("Everything in this file is already here.");return}
+ confirmBox("Import this work?",`${n} record${n===1?"":"s"} for ${a("clients").length} client${a("clients").length===1?"":"s"}. Clients are matched by name, and missing ones are added.`,"Import",()=>runImport(d,a,have))}}
+async function runImport(d,a,have){const map={},okId=x=>typeof x?.id==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(x.id),jobs=[],used=new Set(["projects","tasks","time","notes"].flatMap(k=>a(k).map(x=>x.clientId)));
+ for(const c of a("clients")){if(!used.has(c.id))continue;const nm=String(c.name||"Client").slice(0,80),hit=S.clients.find(x=>x.name.trim().toLowerCase()===nm.trim().toLowerCase());if(hit){map[c.id]=hit.id;continue}
+  const nc=normClient({id:uid("c"),name:nm,color:SWATCH[S.clients.length%SWATCH.length],platforms:["instagram"],cadence:0});nc.slug=uniqueSlug(nm,nc.id);S.clients.push(nc);map[c.id]=nc.id;jobs.push(["clients",nc])}
+ const byMail=e=>Object.values(members).find(m=>(m.email||"").toLowerCase()===String(e||"").toLowerCase()),who=e=>{const m=byMail(e);return{by:m?.id||"imported",who:m?"":String(e||"").split("@")[0]}},T9=(v,n)=>String(v??"").slice(0,n);
+ const add=o=>{if(!okId(o)||have.has(o.id))return;o.clientId=map[o.clientId]||"";o.updated=o.updated||new Date().toISOString();WK.push(o);jobs.push(["work",o])};
+ a("projects").forEach(x=>add({id:x.id,kind:"project",clientId:x.clientId,name:T9(x.name,120)||"Project",status:x.status||"active",rate:x.rate??""}));
+ a("tasks").forEach(x=>add({id:x.id,kind:"task",clientId:x.clientId,projectId:x.projectId||"",title:T9(x.title,200),details:T9(x.details,20000),status:x.status||"todo",due:x.due||"",owner:byMail(x.owner)?.name||T9(x.owner,80).split("@")[0],doneAt:x.doneAt||"",created:x.created||"",...who(x.by)}));
+ a("time").forEach(x=>add({id:x.id,kind:"time",clientId:x.clientId,projectId:x.projectId||"",note:T9(x.note,500),date:T9(x.date,10),mins:+x.mins||0,start:x.start||"",end:x.end||x.start||new Date().toISOString(),billable:x.billable!==false,...who(x.by)}));
+ a("notes").forEach(x=>add({id:x.id,kind:"note",clientId:x.clientId,title:T9(x.title,200),body:T9(x.body,40000),pinned:!!x.pinned,created:x.created||"",updated:x.updated||"",...who(x.by)}));
+ render();toast("Importing…");let bad=0;const go1=async()=>{for(let j;(j=jobs.shift());){const[c,o]=j;if(mode==="server"){RAW[c][o.id]=o;try{await apiReq("PUT",docPath(c,o.id),{data:o})}catch(e){bad++;delete RAW[c][o.id];if(c==="work")WK=WK.filter(x=>x!==o)}}else if(!(await write(c,o)))bad++}};
+ await Promise.all([1,2,3,4,5].map(go1));render();toast(bad?`${bad} record${bad===1?"":"s"} didn’t save. Import the same file again to finish.`:"Import finished")}
+
 /* ---------- today ---------- */
 const DEF_ROUTINE=[["Reply to comments and DMs for every client","all"],["Check client messages and email","weekdays"],["Look at yesterday's posts and note what worked","weekdays"],["Engage with 10 accounts in each client's niche","all"],["Check trends and save 3 new ideas","weekdays"],["Plan tomorrow's Stories","weekdays"]];
 let R=[],T={},routineLoaded=false;
@@ -939,12 +1040,12 @@ function editRoutine(){const items=JSON.parse(JSON.stringify(R.slice().sort((a,b
 async function loadMe(){try{const j=await apiReq("GET","me");me=j.user;planners=j.planners;myId=me.id;return true}catch(e){me=null;return false}}
 async function loadMembers(){try{const j=await apiReq("GET",`planners/${PID}/members`);members={};j.members.forEach(m=>members[m.id]=m)}catch(e){}}
 function applyDocs(docs){for(const d of docs){if(!RAW[d.c])continue;if(d.deleted)delete RAW[d.c][d.id];else RAW[d.c][d.id]=d.data}
- setData(Object.values(RAW.posts),Object.values(RAW.clients));R=Object.values(RAW.routine);STAT=Object.values(RAW.status);T={};Object.values(RAW.ticks).forEach(x=>{if(x.date===TODAY)T[x.key]={by:x.by,at:x.at}});routineLoaded=true}
+ setData(Object.values(RAW.posts),Object.values(RAW.clients));R=Object.values(RAW.routine);STAT=Object.values(RAW.status);WK=Object.values(RAW.work);T={};Object.values(RAW.ticks).forEach(x=>{if(x.date===TODAY)T[x.key]={by:x.by,at:x.at}});routineLoaded=true}
 let syncing=false;
-async function sync(full){if(!PID||syncing)return;syncing=true;try{const j=await apiReq("GET",`planners/${PID}/sync?since=${full?0:syncAt}`);if(full)RAW={posts:{},clients:{},routine:{},ticks:{},status:{}};syncAt=j.now;
+async function sync(full){if(!PID||syncing)return;syncing=true;try{const j=await apiReq("GET",`planners/${PID}/sync?since=${full?0:syncAt}`);if(full)RAW={posts:{},clients:{},routine:{},ticks:{},status:{},work:{}};syncAt=j.now;
  if(full||j.docs.length){applyDocs(j.docs);if(!full)softRender()}}catch(e){}finally{syncing=false}}
 function softRender(){const a=document.activeElement;if(!$("modal").hidden||(a&&/^(TEXTAREA|SELECT)$/.test(a.tagName))||(a&&a.tagName==="INPUT"&&a.id!=="q"))return;render()}
-async function openPlanner(id){PID=id||"";store.set("planner",PID);syncAt=0;RAW={posts:{},clients:{},routine:{},ticks:{},status:{}};S={posts:[],clients:[]};R=[];T={};members={};STAT=[];
+async function openPlanner(id){PID=id||"";store.set("planner",PID);syncAt=0;RAW={posts:{},clients:{},routine:{},ticks:{},status:{},work:{}};S={posts:[],clients:[]};R=[];T={};members={};STAT=[];WK=[];
  if(PID){mode="loading";render();await Promise.all([loadMembers(),sync(true)])}mode="server";render()}
 async function bootServer(){try{CONFIG=await apiReq("GET","config")}catch(e){}
  const r=parseRoute();const signedIn=await loadMe();
@@ -1020,11 +1121,11 @@ async function renderTeam(){const el=$("vTeam"),pl=planners.find(x=>x.id===PID),
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast("Select the link and copy it")}}
 
 /* ---------- render ---------- */
-function renderBody(){const auth=API&&AUTHV.includes(view);document.body.classList.toggle("authpage",auth);$("vAuth").hidden=!auth;$("vTeam").hidden=view!=="team";if(auth){["vToday","vCal","vBoard","vReview","vStatus","vClients"].forEach(i=>$(i).hidden=true);renderAuth();return}
- if(API&&mode==="server"&&!PID){["vToday","vCal","vBoard","vReview","vStatus"].forEach(i=>$(i).hidden=true);$("vClients").hidden=false;$("attn").hidden=true;noPlanner();return}
- if(view==="team"){["vToday","vCal","vBoard","vReview","vStatus","vClients"].forEach(i=>$(i).hidden=true);$("attn").hidden=true;renderTeam();return}
- if(routeSlug&&!F.client){notFound();return}$("vToday").hidden=view!=="overview";$("vCal").hidden=view!=="calendar";$("vBoard").hidden=view!=="board";$("vReview").hidden=view!=="review";$("vStatus").hidden=view!=="status";$("vClients").hidden=view!=="clients";
- if(view==="overview")renderToday();else if(view==="calendar")renderCal();else if(view==="board")renderBoard();else if(view==="review")renderReview();else if(view==="status")renderStatus();else renderClients();renderAttn()}
+function renderBody(){const auth=API&&AUTHV.includes(view);document.body.classList.toggle("authpage",auth);$("vAuth").hidden=!auth;$("vTeam").hidden=view!=="team";if(auth){["vToday","vCal","vBoard","vReview","vStatus","vWork","vClients"].forEach(i=>$(i).hidden=true);renderAuth();return}
+ if(API&&mode==="server"&&!PID){["vToday","vCal","vBoard","vReview","vStatus","vWork"].forEach(i=>$(i).hidden=true);$("vClients").hidden=false;$("attn").hidden=true;noPlanner();return}
+ if(view==="team"){["vToday","vCal","vBoard","vReview","vStatus","vWork","vClients"].forEach(i=>$(i).hidden=true);$("attn").hidden=true;renderTeam();return}
+ if(routeSlug&&!F.client){notFound();return}$("vToday").hidden=view!=="overview";$("vCal").hidden=view!=="calendar";$("vBoard").hidden=view!=="board";$("vReview").hidden=view!=="review";$("vStatus").hidden=view!=="status";$("vWork").hidden=view!=="work";$("vClients").hidden=view!=="clients";
+ if(view==="overview")renderToday();else if(view==="calendar")renderCal();else if(view==="board")renderBoard();else if(view==="review")renderReview();else if(view==="status")renderStatus();else if(view==="work")renderWork();else renderClients();if(view==="work")$("attn").hidden=true;else renderAttn()}
 function render(){applySlug();renderCrumb();setTitle();renderAcct();const a=document.activeElement?.id;renderTabs();renderHead();renderNote();renderBody();if(a==="q"){const q=$("q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}
 addEventListener("hashchange",()=>{if(!PATHS)route()});
 addEventListener("claude:export",e=>e.detail.setRows("main",vis().sort(sortP).map(p=>({Date:p.date,Time:p.time,Client:client(p.clientId).name,Platform:PLAT[p.platform]?.n,Format:p.format,Stage:SN[p.status].n,Post:p.title,Caption:p.caption,Campaign:p.campaign||"",Owner:p.owner||""}))));
@@ -1032,7 +1133,7 @@ addEventListener("claude:export",e=>e.detail.setRows("main",vis().sort(sortP).ma
 /* ---------- boot ---------- */
 function setData(posts,clients){S={posts:posts.map(normPost),clients:[]};clients.map(normClient).forEach(c=>{c.slug=c.slug&&!S.clients.some(x=>x.slug===c.slug)?c.slug:uniqueSlug(c.name,c.id);S.clients.push(c)})}
 async function loadLocal(){let d=store.get("data",null);if(!d){try{d=await (await fetch("sample.json")).json()}catch(e){d={posts:[],clients:[]}}}
- if(mode!=="shared"){setData(d.posts||[],d.clients||[]);R=store.get("routine",null)||DEF_ROUTINE.map(([text,days],i)=>({id:"d"+i,text,days,order:i}));T=store.get("ticks-"+TODAY,{});STAT=store.get("status",[]);routineLoaded=true;mode="local";render()}}
+ if(mode!=="shared"){setData(d.posts||[],d.clients||[]);R=store.get("routine",null)||DEF_ROUTINE.map(([text,days],i)=>({id:"d"+i,text,days,order:i}));T=store.get("ticks-"+TODAY,{});STAT=store.get("status",[]);WK=store.get("work",[]);routineLoaded=true;mode="local";render()}}
 if(API)bootServer();else{route();loadLocal();startClaude()}
 function startClaude(){(async()=>{try{db=await window.claude?.use?.("db")}catch(e){db=null}if(!db)return;
  const got={};const live={posts:[],clients:[]};

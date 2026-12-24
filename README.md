@@ -19,9 +19,14 @@ Runs as one Cloudflare Worker with a D1 database at **https://plan.falsewinger.c
 | `/signup`, `/login` | Create an account, sign in |
 | `/invite/{token}`, `/reset/{token}` | Accept an invite, set a new password |
 | `/overview` | Today's posts, follow-ups and the team's daily routine |
-| `/calendar`, `/board`, `/review`, `/clients` | The planner's main screens |
+| `/calendar`, `/board`, `/review`, `/status`, `/clients` | The planner's main screens |
+| `/work`, `/{client}/work` | Tasks, a timer and time log, projects and team notes |
 | `/{client}`, `/{client}/calendar`, `/{client}/board`, `/{client}/review` | One client's pages, e.g. `/monsoon-coffee-co/calendar` |
 | `/team` | Planner name, people, invite links, your account |
+
+## Work
+
+Tasks, time, projects and notes are documents in the `work` collection, told apart by `kind`. Work → Projects → **Import from Zociowl Report** loads the file downloaded from the report dashboard's Settings. Clients are matched by name, and importing the same file twice makes no copies.
 
 ## Files
 
